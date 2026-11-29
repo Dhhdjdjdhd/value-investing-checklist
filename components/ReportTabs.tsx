@@ -39,6 +39,9 @@ const TYX = { ticker: 'TYX', name: '30년 국채 금리', desc: '^TYX · 분할�
 // S&P500 선물 차트 — 트레이딩뷰 위젯(ES1!), 360750 가격의 기준 (2026-11-27)
 const ESF = { ticker: 'ESF', name: 'S&P 선물', desc: '24시간 S&P · 트레이딩뷰' };
 
+// 360750 고점 대비 하락폭 차트 + 분할 매수 가격선 (2026-11-29)
+const DD360 = { ticker: 'DD360', name: '360750 하락폭', desc: '고점 대비 · 매수 가격선' };
+
 // 데스크톱 사이드바 숨김 상태 저장 키 — 새로고침 후에도 유지
 const SIDEBAR_KEY = 'vic-sidebar-hidden';
 
@@ -157,6 +160,24 @@ export default function ReportTabs({ stocks }: { stocks: StockMeta[] }) {
               }`}
             >
               {ESF.desc}
+            </span>
+          </button>
+
+          <button
+            onClick={() => select(DD360.ticker)}
+            className={`mb-0.5 block w-full rounded px-3 py-2.5 text-left transition-colors ${
+              active === DD360.ticker
+                ? 'bg-navy text-white'
+                : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
+            }`}
+          >
+            <span className="block text-[14px] font-bold">{DD360.name}</span>
+            <span
+              className={`block text-[11px] ${
+                active === DD360.ticker ? 'text-white/70' : 'text-muted'
+              }`}
+            >
+              {DD360.desc}
             </span>
           </button>
 
