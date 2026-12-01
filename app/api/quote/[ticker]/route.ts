@@ -25,7 +25,8 @@ async function fetchNaver(code: string) {
   if (!price) throw new Error('naver no price');
 
   const sign = NAVER_SIGN[d.compareToPreviousPrice?.code] ?? 0;
-  const change = sign * num(d.compareToPreviousClosePrice);
+  // 네이버가 등락폭에 부호를 붙여 주기도 해서(-55) 절댓값에 부호를 곱한다 — 이중 반전 방지
+  const change = sign * Math.abs(num(d.compareToPreviousClosePrice));
   const prev = price - change;
 
   return {

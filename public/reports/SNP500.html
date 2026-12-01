@@ -105,6 +105,13 @@
   #holdModal .chart-sub { margin-top: 2px; }
   #holdModal .stats { margin: 10px 0 12px; }
   #holdModal .head-btns { display: flex; gap: 6px; }
+  /* 좁은 화면에서 제목 줄이 버튼을 밀어 글자가 쪼개지지 않게 — 버튼은 고정, 가격 줄은 덩어리 단위로만 줄바꿈 */
+  #holdModal .head-btns { flex-shrink: 0; }
+  #holdModal .head-btns .btn { white-space: nowrap; }
+  .snp-md-title { display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; flex: 1; min-width: 0; }
+  .snp-md-quote { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .snp-md-quote > * { white-space: nowrap; }
+  .snp-md-quote b { font-size: 15px; font-weight: 800; }
   /* 고점 대비 칸은 숫자 옆에 고점을 붙여 다른 칸보다 넓게 */
   #holdModal .modal { max-width: 780px; }
   #holdModal .stats { grid-template-columns: 1fr 1.3fr 1fr; }
@@ -147,13 +154,13 @@
     .modal { padding: 18px 16px; }
     /* 표는 화면 폭에 욱여넣지 않는다 — 컬럼 폭을 확보하고 가로 스크롤로 본다 */
     #holdModal table { min-width: 600px; }
-    /* 좁은 화면: 현재가는 한 줄 전체, 고점 대비·과거 빈도 두 칸은 그 아래 한 줄 */
+    /* 좁은 화면: 평가손익은 한 줄 전체, 고점 대비·과거 빈도 두 칸은 그 아래 한 줄 */
     #holdModal .stat-price { grid-column: 1 / -1; }
     #holdModal .stats { grid-template-columns: 1fr 1fr; }
     #holdModal .stat .d { white-space: normal; }
     .snp-dd-row { flex-wrap: wrap; white-space: normal; } /* 반 칸 폭이라 고점은 아래 줄로 */
     #holdModal .modal { padding: 14px; }
-    /* 모달 타일 숫자(현재가·평가손익)는 반 칸 폭이라 20px이면 빡빡하다 — 한 단계 작게 */
+    /* 모달 타일 숫자(평가손익 등)는 반 칸 폭이라 20px이면 빡빡하다 — 한 단계 작게 */
     #holdModal .stat .v { font-size: 17px; }
     #holdModal .stat .d { font-size: 10.5px; }
     #holdModal tr.grp td { font-size: 11px; } /* 종목 구분 머리글 (TIGER 미국S&P500 · KODEX TDF2050) */ /* 숫자 아래 설명 줄 (평단 대비 · 매입금액 대비) */
@@ -249,7 +256,11 @@
 <div class="modal-ov" id="holdModal" hidden>
   <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="holdTitle">
     <div class="card-head">
-      <h3 id="holdTitle">계좌별 보유 현황</h3>
+      <!-- 제목 오른쪽에 360750 현재가·평단 한 줄 — 타일 자리는 평가손익에 내준다 -->
+      <div class="snp-md-title">
+        <h3 id="holdTitle">계좌별 보유 현황</h3>
+        <span class="snp-md-quote"><span class="badge">360750</span><b id="mdPrice">—</b><span id="mdAvgLine">평단 —</span></span>
+      </div>
       <!-- 닫기를 맨 아래 따로 두면 버튼 한 줄만큼 모달이 길어진다 — 편집 옆으로 올렸다 -->
       <div class="head-btns">
         <button class="btn" id="btnEdit">편집</button>
@@ -257,12 +268,13 @@
       </div>
     </div>
     <div class="stats">
+      <!-- 평가손익은 아래 표 총합계(두 종목 합산)와 같은 값 — 맨 위에서 바로 보이게 둔다 -->
       <div class="stat stat-price">
-        <div class="k">현재가 <span class="badge">360750</span></div>
-        <div class="v" id="mdPrice">—</div>
-        <div class="d" id="mdAvgLine">평단 —</div>
+        <div class="k">평가손익 <span class="badge">총합계</span></div>
+        <div class="v" id="mdPl">—</div>
+        <div class="d" id="mdPlLine">—</div>
       </div>
-      <!-- 평가금액·평가손익은 아래 표 총합계와 같아 빼고, 고점 대비 낙폭과 그 낙폭의 과거 빈도를 둔다 -->
+      <!-- 고점 대비 낙폭과 그 낙폭의 과거 빈도 -->
       <div class="stat">
         <div class="k">고점 대비 <span class="badge">360750</span></div>
         <!-- 낙폭과 기준 고점을 한 덩어리로 — 숫자 옆에 고점을 작게 붙인다 -->
@@ -520,12 +532,12 @@ function buildTable() {
 
 // 모달 표 + 그 위 합계 타일 (두 종목 합산) — 시세나 보유 내역이 바뀔 때마다 호출
 function renderHold() {
-  // 상단 타일: 360750 현재가 + 평단 한 칸 (하단 표와 같은 시점 기준)
+  // 제목 옆 한 줄: 360750 현재가 + 평단 (하단 표와 같은 시점 기준)
   var pEl = document.getElementById('mdPrice');
   var aEl = document.getElementById('mdAvgLine');
   if (lastQuote) {
     pEl.textContent = won(lastQuote.price);
-    pEl.className = 'v ' + cls(lastQuote.change);
+    pEl.className = cls(lastQuote.change);
   }
   if (TOTAL_SHARES) {
     var avgTxt = '평단 ' + won(AVG);
@@ -538,7 +550,20 @@ function renderHold() {
     aEl.textContent = '평단 —';
   }
 
-  buildTable();
+  // 첫 타일: 평가손익 — 표 총합계와 같은 값 (시세를 못 받은 종목이 있으면 비운다)
+  var t = buildTable();
+  var plEl = document.getElementById('mdPl');
+  var plLine = document.getElementById('mdPlLine');
+  if (t.priced && t.buy > 0) {
+    var pl = t.val - t.buy;
+    plEl.textContent = sgn(pl) + won(pl);
+    plEl.className = 'v ' + cls(pl);
+    plLine.textContent = sgn(pl) + (pl / t.buy * 100).toFixed(2) + '% · 평가 ' + won(t.val);
+  } else {
+    plEl.textContent = '—';
+    plEl.className = 'v';
+    plLine.textContent = '—';
+  }
   renderDrawdown();
 }
 
