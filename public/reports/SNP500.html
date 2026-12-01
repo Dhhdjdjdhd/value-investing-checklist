@@ -230,26 +230,6 @@
   <div class="chart-foot" id="fxFoot"></div>
 </section>
 
-<!-- IRP-2 계좌 — 종목이 360750이 아니라 434060이다.
-     위의 현재가·평균단가·차트는 전부 360750 기준이라 여기에 섞지 않고 따로 세운다.
-     상단 카드와 같은 규칙: 평가금액·손익은 보유 현황 모달 안에만 노출. -->
-<section class="card">
-  <h2>IRP-2 · KODEX TDF2050액티브 적격 <span class="mkt">KRX: 434060</span></h2>
-  <div class="chart-sub">S&amp;P500과 다른 종목이라 위 지표·차트에는 합산되지 않는다 · 계좌별 표는 차트를 클릭</div>
-  <div class="stats">
-    <div class="stat">
-      <div class="k">현재가 <span class="badge" id="tdfState">…</span></div>
-      <div class="v" id="tdfPrice">—</div>
-      <div class="d" id="tdfChange">시세 불러오는 중…</div>
-    </div>
-    <div class="stat">
-      <div class="k">평균단가</div>
-      <div class="v" id="tdfAvg">—</div>
-      <div class="d">IRP-2 계좌</div>
-    </div>
-  </div>
-</section>
-
 </div>
 
 <!-- 계좌별 보유 현황 모달 — 차트 클릭 시 오픈 -->
@@ -392,7 +372,6 @@ getJson('/api/hold')
     HOLD = normHold(v);
     recalc();
     renderStatic();
-    renderTdfStats();
     if (lastQuote) renderStats(lastQuote);
     else renderHold();
     drawChart(); // 평단 점선 갱신 (차트 데이터가 아직 없으면 그냥 통과)
@@ -426,7 +405,6 @@ function priceOf(ticker) {
 
 function renderStatic() {
   document.getElementById('stAvg').textContent = won(AVG);
-  document.getElementById('tdfAvg').textContent = TDF_SHARES ? won(TDF_AVG) : '—';
 }
 
 function cell(tr, text, klass) {
@@ -632,7 +610,7 @@ function renderDrawdown() {
   }
 }
 
-// 시세 한 건을 스탯 타일 3종(상태 배지·현재가·등락)에 그린다 — 상단/IRP-2 카드가 공유
+// 시세 한 건을 스탯 타일 3종(상태 배지·현재가·등락)에 그린다
 function paintQuote(q, idState, idPrice, idChange) {
   var open = q.marketState === 'REGULAR';
   var st = document.getElementById(idState);
@@ -656,11 +634,6 @@ function renderStats(q) {
   return open;
 }
 
-function renderTdfStats() {
-  if (!lastTdfQuote) return;
-  paintQuote(lastTdfQuote, 'tdfState', 'tdfPrice', 'tdfChange');
-}
-
 renderStatic();
 renderHold();
 
@@ -672,19 +645,15 @@ function asJson(r) { return r.ok ? r.json() : Promise.reject(r.status); }
 function tick() {
   if (document.hidden) { schedule(5 * 60 * 1000); return; }
   // 둘 다 KRX라 장 시간이 같다 — 타이머 하나로 같이 돌린다.
-  // IRP-2 쪽은 보조 정보라, 실패해도 메인 시세 갱신을 막지 않는다.
+  // 434060(IRP-2)은 모달 표용 보조 정보라, 실패해도 메인 시세 갱신을 막지 않는다.
   Promise.all([
     fetch('/api/quote/' + TICKER, { cache: 'no-store' }).then(asJson)
       .then(function (q) { return q && q.error ? Promise.reject(q.error) : q; }),
     fetch('/api/quote/' + TDF_TICKER, { cache: 'no-store' }).then(asJson).catch(function () { return null; }),
   ])
     .then(function (r) {
-      if (r[1]) {
-        lastTdfQuote = r[1];
-        renderTdfStats();
-      } else if (!lastTdfQuote) {
-        document.getElementById('tdfChange').textContent = '시세를 불러오지 못했습니다';
-      }
+      // 434060 시세는 모달 표(IRP-2 행·총합계)에만 쓴다 — 못 받으면 이전 값 유지
+      if (r[1]) lastTdfQuote = r[1];
       failCount = 0;
       // renderStats → renderHold가 lastTdfQuote를 읽으므로 반드시 그 뒤에 부른다
       schedule(renderStats(r[0]) ? 30 * 1000 : 5 * 60 * 1000);
