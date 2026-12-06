@@ -308,3 +308,10 @@ def test_simulate_sell_on_fail_grade():
     s = log[log.act == "sell_fail"]
     assert list(s.cik) == [5] and s.m.iloc[0] == pd.Period("2011-04", "M")
     assert 2 in set(log[(log.act == "buy") & (log.m == pd.Period("2011-04", "M"))].cik)
+
+
+def test_shares_not_backfilled_from_future():
+    for tk in ({1: "AA"}, None):
+        sh = shares_today_basis(_sh_frame([np.nan, np.nan, 150, np.nan], AV4), None, tk)
+        assert np.isnan(sh.iloc[0]) and np.isnan(sh.iloc[1])
+        assert sh.iloc[2] == 150 and sh.iloc[3] == 150

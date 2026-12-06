@@ -1,0 +1,15 @@
+     전략    세금        구간   CAGR  Sharpe    MDD     매매
+0    v2  0.00        전체  0.155   1.056 -0.235  1.013
+1    v2  0.00  2022-04~  0.149   0.856 -0.120  1.260
+2    v2  0.22        전체  0.133   0.916 -0.235  1.001
+3    v2  0.22  2022-04~  0.121   0.730 -0.120  1.264
+4    v3  0.00        전체  0.142   0.896 -0.306  0.659
+5    v3  0.00  2022-04~  0.072   0.467 -0.139  0.669
+6    v3  0.22        전체  0.121   0.780 -0.306  0.669
+7    v3  0.22  2022-04~  0.056   0.387 -0.139  0.670
+8   SPY  0.00        전체  0.144   1.025 -0.239  0.000
+9   SPY  0.22        전체  0.128   1.025 -0.239  0.000
+10  SPY  0.00  2022-04~  0.139   0.918 -0.129  0.000
+11  SPY  0.22  2022-04~  0.115   0.918 -0.129  0.000
+통과 종목 중앙 72.0 2013-01 45
+2026-10 ['Ubiquiti Inc.', 'NVIDIA CORP', 'Medpace Holdings, ', 'Arista Networks, I', 'MARRIOTT INTERNATI', 'CHIPOTLE MEXICAN G', 'PDD Holdings Inc.', 'MANHATTAN ASSOCIAT', 'DECKERS OUTDOOR CO', 'COMFORT SYSTEMS US', 'Seagate Technology', 'EMCOR Group, Inc.', 'NetEase, Inc.', 'TJX COMPANIES INC ', 'DEXCOM INC', 'AUTOMATIC DATA PRO', 'InterDigital, Inc.', 'Mastercard Inc', 'MCKESSON CORP', 'LENNOX INTERNATION']

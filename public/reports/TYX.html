@@ -13,7 +13,7 @@
     --page: #f9f9f7; --surface-1: #fcfcfb;
     --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
     --gridline: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.10);
-    --series-1: #2a78d6; --series-2: #8a8880;
+    --series-1: #2a78d6; --series-2: #8a8880; --s10: #c0612b; --s2: #7a4fc0;
     --status-good: #0ca30c; --status-warn: #c77a00; --status-critical: #d03b3b;
   }
   @media (prefers-color-scheme: dark) {
@@ -22,7 +22,7 @@
       --page: #0d0d0d; --surface-1: #1a1a19;
       --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
       --gridline: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
-      --series-1: #3987e5; --series-2: #77756f;
+      --series-1: #3987e5; --series-2: #77756f; --s10: #f0955a; --s2: #b28ef0;
       --status-warn: #e0a23a;
     }
   }
@@ -31,7 +31,7 @@
     --page: #0d0d0d; --surface-1: #1a1a19;
     --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
     --gridline: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
-    --series-1: #3987e5; --series-2: #77756f;
+    --series-1: #3987e5; --series-2: #77756f; --s10: #f0955a; --s2: #b28ef0;
     --status-warn: #e0a23a;
   }
   .up { color: var(--status-critical); }
@@ -82,7 +82,7 @@
 <div class="wrap">
 <header>
   <div class="kicker">국채 20% 분할매수 · 453850 ACE 미국30년국채액티브(H)</div>
-  <h1>미국 30년 국채 금리 <span class="mkt">^TYX</span></h1>
+  <h1>미국 30년 국채 금리 <span class="mkt">^TYX · 10년·2년 함께</span></h1>
   <div class="sub">금리가 오르면 국채 가격은 내려간다 — 점선은 모니터 알림선</div>
 </header>
 
@@ -105,6 +105,25 @@
   </div>
   <div class="legend" id="legend"></div>
   <div class="chart-foot" id="foot"></div>
+</section>
+
+<!-- 10년·2년 금리 — 위 기간 버튼을 함께 쓴다 (2026-12-06) -->
+<section class="card">
+  <h2>10년 국채 금리 <span class="chart-sub">^TNX · 기간은 위 버튼과 같음</span></h2>
+  <div class="chart-box" id="box10">
+    <svg id="svg10" role="img" aria-label="미국 10년 국채 금리 차트" tabindex="0"></svg>
+    <div class="tooltip" id="tip10"></div>
+  </div>
+  <div class="chart-foot" id="foot10"></div>
+</section>
+
+<section class="card">
+  <h2>2년 국채 금리 <span class="chart-sub">2YY=F 국채 2년 금리 선물(근사) · 2021-08 이후만</span></h2>
+  <div class="chart-box" id="box2">
+    <svg id="svg2" role="img" aria-label="미국 2년 국채 금리 차트" tabindex="0"></svg>
+    <div class="tooltip" id="tip2"></div>
+  </div>
+  <div class="chart-foot" id="foot2"></div>
 </section>
 
 <section class="card">
@@ -149,6 +168,12 @@ var RANGES = [
 var RETRY_MS = [1000, 3000, 8000];
 var URL_BASE = '/api/history/' + encodeURIComponent('^TYX') + '?range=';
 var curRange = '1y', data = null, hoverI = -1;
+// 차트 3개: 30년(알림선 있음) · 10년 · 2년. 기간 버튼은 함께 쓴다 (2026-12-06)
+var PANELS = [
+  { sym: '^TYX', svg: 'svg', box: 'box', tip: 'tip', foot: 'foot', color: 'var(--series-1)', lines: LINES, data: null },
+  { sym: '^TNX', svg: 'svg10', box: 'box10', tip: 'tip10', foot: 'foot10', color: 'var(--s10)', lines: [], data: null },
+  { sym: '2YY=F', svg: 'svg2', box: 'box2', tip: 'tip2', foot: 'foot2', color: 'var(--s2)', lines: [], data: null },
+];
 
 function getJson(url, tries) {
   tries = tries || 0;
@@ -238,17 +263,24 @@ LINES.forEach(function (L) {
 });
 
 function load() {
-  var box = document.getElementById('box');
-  box.classList.add('loading');
-  getJson(URL_BASE + curRange)
-    .then(function (d) { data = d; hoverI = -1; draw(); if (curRange === '1y') renderStats(d); })
-    .catch(function () { document.getElementById('foot').textContent = '데이터를 불러오지 못했습니다'; })
-    .then(function () { box.classList.remove('loading'); });
+  var range = curRange;
+  PANELS.forEach(function (P) { document.getElementById(P.box).classList.add('loading'); });
+  PANELS.forEach(function (P, k) {
+    getJson('/api/history/' + encodeURIComponent(P.sym) + '?range=' + range)
+      .then(function (d) {
+        if (range !== curRange) return;
+        P.data = d; drawPanel(P);
+        if (k === 0) { data = d; if (curRange === '1y') renderStats(d); }
+      })
+      .catch(function () { if (range === curRange) { P.data = null; document.getElementById(P.foot).textContent = '데이터를 불러오지 못했습니다'; } })
+      .then(function () { document.getElementById(P.box).classList.remove('loading'); });
+  });
 }
 
-function draw() {
-  if (!data || !data.t.length) return;
-  var svg = document.getElementById('svg'), box = document.getElementById('box'), tip = document.getElementById('tip');
+function drawPanel(P) {
+  var data = P.data, LINES = P.lines, COLOR = P.color, hoverI = -1;
+  if (!data || !data.t || !data.t.length) { document.getElementById(P.foot).textContent = '데이터를 불러오지 못했습니다'; return; }
+  var svg = document.getElementById(P.svg), box = document.getElementById(P.box), tip = document.getElementById(P.tip);
   svg.textContent = '';
   var W = Math.max(300, box.clientWidth), narrow = W < 520, H = narrow ? 240 : 320;
   var pad = { l: 8, r: narrow ? 50 : 60, t: 14, b: 26 };
@@ -285,14 +317,14 @@ function draw() {
   }
   var dP = '';
   for (var j = 0; j < n; j++) dP += (j ? 'L' : 'M') + X(j).toFixed(1) + ' ' + Y(c[j]).toFixed(1);
-  svg.appendChild(el('path', { d: dP, fill: 'none', stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
-  svg.appendChild(el('circle', { cx: X(last), cy: Y(c[last]), r: 4, fill: 'var(--series-1)', stroke: 'var(--surface-1)', 'stroke-width': 2 }));
+  svg.appendChild(el('path', { d: dP, fill: 'none', stroke: COLOR, 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  svg.appendChild(el('circle', { cx: X(last), cy: Y(c[last]), r: 4, fill: COLOR, stroke: 'var(--surface-1)', 'stroke-width': 2 }));
   var ll = el('text', { x: W - pad.r + 8, y: Y(c[last]) + 4, 'font-size': 12, 'font-weight': 800, fill: 'var(--text-primary)' });
   ll.textContent = c[last].toFixed(2);
   svg.appendChild(ll);
 
   var cross = el('line', { y1: pad.t, y2: H - pad.b, stroke: 'var(--baseline)', 'stroke-width': 1, visibility: 'hidden' });
-  var dot = el('circle', { r: 4.5, fill: 'var(--series-1)', stroke: 'var(--surface-1)', 'stroke-width': 2, visibility: 'hidden' });
+  var dot = el('circle', { r: 4.5, fill: COLOR, stroke: 'var(--surface-1)', 'stroke-width': 2, visibility: 'hidden' });
   svg.appendChild(cross); svg.appendChild(dot);
   function show(i) {
     hoverI = i;
@@ -319,9 +351,11 @@ function draw() {
     show(Math.max(0, Math.min(n - 1, hoverI < 0 ? n - 1 : hoverI + (ev.key === 'ArrowRight' ? 1 : -1))));
   };
   var dd = c[last] - c[0];
-  document.getElementById('foot').textContent = fmtDate(t[0], true) + ' ~ ' + fmtDate(t[last], true) +
+  document.getElementById(P.foot).textContent = fmtDate(t[0], true) + ' ~ ' + fmtDate(t[last], true) +
     ' · 기간 ' + (dd >= 0 ? '+' : '') + dd.toFixed(2) + '%p · 최고 ' + p2(Math.max.apply(null, c)) + ' · 최저 ' + p2(Math.min.apply(null, c));
 }
+
+function draw() { PANELS.forEach(drawPanel); }
 
 var rt;
 window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(draw, 150); });

@@ -31,6 +31,7 @@ def main():
     ann = build_annual_cf(mode=mode, splits=splits, tickers=tick)
     log(f"annual rows {len(ann)}")
     ann = ann.merge(load_companies()[["cik", "ticker", "sic", "sicDescription"]].drop_duplicates("cik"), on="cik", how="left")
+    ann["name"] = ann["name"].astype(object).fillna(ann.cik.map(load_companies().drop_duplicates("cik").set_index("cik")["name"]))
     ann["sector_excl"] = ann.sic.map(excluded_sector)
     ann_g = dict(tuple(ann.groupby("cik")))
 

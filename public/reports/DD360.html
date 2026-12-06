@@ -7,12 +7,12 @@
 <style>
 /* 한 화면: 위에 요약 줄, 아래에 넓은 수중(underwater) 차트 */
 :root { --bg:#f7f8f6; --fg:#15191c; --sub:#5d6670; --grid:rgba(21,25,28,.08); --area:#3d6fb6; --areaFill:rgba(61,111,182,.18);
-  --l10:#b8921a; --l15:#d9822b; --l20:#c8453a; --mine:#7a4fc0; --vix:#2f8f7a; --card:#ffffff;
+  --l10:#b8921a; --l15:#d9822b; --l20:#c8453a; --mine:#7a4fc0; --vix:#2f8f7a; --spx:#c0612b; --fx:#8a6d1f; --spxFill:rgba(192,97,43,.15); --card:#ffffff;
   --font:"Inter","Malgun Gothic",system-ui,sans-serif; --num:"IBM Plex Mono",ui-monospace,monospace; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#101315; --fg:#eef1f3; --sub:#9aa4ad; --grid:rgba(238,241,243,.09);
-  --area:#7aa5e6; --areaFill:rgba(122,165,230,.22); --l10:#e0bd4a; --l15:#f0a05a; --l20:#ee6a5e; --mine:#b28ef0; --vix:#5cc8ac; --card:#171b1e; color-scheme:dark } }
+  --area:#7aa5e6; --areaFill:rgba(122,165,230,.22); --l10:#e0bd4a; --l15:#f0a05a; --l20:#ee6a5e; --mine:#b28ef0; --vix:#5cc8ac; --spx:#f0955a; --spxFill:rgba(240,149,90,.18); --fx:#d9b44a; --card:#171b1e; color-scheme:dark } }
 :root[data-theme="dark"] { --bg:#101315; --fg:#eef1f3; --sub:#9aa4ad; --grid:rgba(238,241,243,.09);
-  --area:#7aa5e6; --areaFill:rgba(122,165,230,.22); --l10:#e0bd4a; --l15:#f0a05a; --l20:#ee6a5e; --mine:#b28ef0; --vix:#5cc8ac; --card:#171b1e; color-scheme:dark }
+  --area:#7aa5e6; --areaFill:rgba(122,165,230,.22); --l10:#e0bd4a; --l15:#f0a05a; --l20:#ee6a5e; --mine:#b28ef0; --vix:#5cc8ac; --spx:#f0955a; --spxFill:rgba(240,149,90,.18); --fx:#d9b44a; --card:#171b1e; color-scheme:dark }
 body { background:var(--bg); color:var(--fg); font-family:var(--font); padding-block:18px 24px;
   padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width:1100px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
@@ -43,6 +43,10 @@ svg text { fill:var(--sub); font-family:var(--num); font-size:11px; }
     <button id="r0" data-y="0" aria-pressed="false">전체(2020~)</button>
   </div>
   <div class="chart" id="box"><svg id="svg" viewBox="0 0 1000 420" role="img" aria-label="날짜별 고점 대비 하락폭"></svg><div class="tip" id="tip" hidden></div></div>
+  <!-- S&P500 하락폭 — 같은 날짜축(기간 버튼 공유). 못 받으면 숨긴다 (2026-12-06) -->
+  <div class="chart" id="sbox" hidden><svg id="ssvg" viewBox="0 0 1000 260" role="img" aria-label="날짜별 S&P500 고점 대비 하락폭"></svg></div>
+  <!-- 원/달러 환율 — 같은 날짜축. 360750(원화)과 S&P500(달러) 하락폭 차이의 원인 (2026-12-06) -->
+  <div class="chart" id="fbox" hidden><svg id="fsvg" viewBox="0 0 1000 200" role="img" aria-label="날짜별 원/달러 환율"></svg></div>
   <!-- VIX — 위 하락폭 차트와 같은 날짜축(기간 버튼 공유). 못 받으면 숨긴 채로 둔다 -->
   <div class="chart" id="vbox" hidden><svg id="vsvg" viewBox="0 0 1000 180" role="img" aria-label="날짜별 VIX 공포지수"></svg></div>
   <div class="legend" id="legend"></div>
@@ -67,8 +71,8 @@ function prep(D){
   document.getElementById('asof').textContent = last.d + ' 종가까지';
 }
 // 요약 줄 = 하락폭 요약 + VIX 요약(도착하면) — 어느 쪽이 먼저 와도 둘 다 남게 합쳐 그린다
-let statsHtml = '', vixHtml = '';
-function paintStats(){ document.getElementById('stats').innerHTML = statsHtml + vixHtml; }
+let statsHtml = '', vixHtml = '', spxHtml = '', fxHtml = '';
+function paintStats(){ document.getElementById('stats').innerHTML = statsHtml + spxHtml + fxHtml + vixHtml; }
 const fmt = n => n.toLocaleString('ko-KR'), pct = x => (x*100).toFixed(1)+'%';
 const svg = document.getElementById('svg'), tip = document.getElementById('tip'), box = document.getElementById('box');
 const W=1000,H=420,L=52,R=14,T=14,B=30; let view=[], X, Y, T0, T1;
@@ -95,6 +99,8 @@ function draw(years){
   g += `<circle cx="${X(T1)}" cy="${Y(last.dd)}" r="4.5" fill="var(--area)" stroke="var(--card)" stroke-width="2"/>`;
   g += `<line id="cur" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="var(--sub)" stroke-width="1" visibility="hidden"/><circle id="dot" r="4" fill="var(--fg)" visibility="hidden"/>`;
   svg.innerHTML = g;
+  drawSpx();
+  drawFx();
   drawVix();
 }
 
@@ -122,27 +128,76 @@ function drawVix(){
   vsvg.innerHTML = g;
 }
 
+// ── S&P500 하락폭: 지수(^GSPC, 달러·배당 제외) 사상 최고 종가 대비. 360750은 원화라 환율만큼 다를 수 있다 ──
+const ssvg = document.getElementById('ssvg'), sbox = document.getElementById('sbox');
+const SH=260, ST=10, SB=10;
+let P = []; // [{t, d, p, pk, dd}] 미국 거래일
+// 한국 날짜 t에 알려진 S&P = t보다 앞선 마지막 미국 종가 (VIX와 같은 규칙)
+function spxAt(t){ let lo=0,hi=P.length-1,r=-1; while(lo<=hi){const m=(lo+hi)>>1; if(P[m].t<t){r=m;lo=m+1;} else hi=m-1;} return r<0?null:P[r]; }
+function drawSpx(){
+  if (!P.length || !view.length) return;
+  const pv = P.filter(x => x.t >= T0 && x.t < T1);
+  if (!pv.length) return;
+  const mn = Math.min(-0.25, Math.floor(Math.min(...view.map(s=>s.dd), ...pv.map(x=>x.dd))*20)/20);
+  const SY = v => ST + (v/mn)*(SH-ST-SB);
+  let g='';
+  for (let k=0; k*-0.05>=mn-1e-9; k++){ const v=-0.05*k; g+=`<line x1="${L}" x2="${W-R}" y1="${SY(v)}" y2="${SY(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${SY(v)+4}" text-anchor="end">${k?'−'+5*k:0}%</text>`; }
+  const pts = pv.map(x=>`${X(x.t).toFixed(1)},${SY(x.dd).toFixed(1)}`).join(' ');
+  g += `<polygon points="${X(pv[0].t)},${SY(0)} ${pts} ${X(pv[pv.length-1].t)},${SY(0)}" fill="var(--spxFill)"/>`;
+  g += `<polyline points="${pts}" fill="none" stroke="var(--spx)" stroke-width="1.6"/>`;
+  g += `<line x1="${L}" x2="${W-R}" y1="${SY(0)}" y2="${SY(0)}" stroke="var(--fg)" stroke-width="1"/>`;
+  const lp = pv[pv.length-1];
+  g += `<circle cx="${X(lp.t)}" cy="${SY(lp.dd)}" r="4" fill="var(--spx)" stroke="var(--card)" stroke-width="2"/>`;
+  g += `<text x="${L+8}" y="${SH-SB-8}" style="fill:var(--fg);font-family:var(--font);font-weight:600">S&amp;P500 고점 대비 (달러)</text>`;
+  g += `<line id="scur" x1="0" x2="0" y1="${ST}" y2="${SH-SB}" stroke="var(--sub)" stroke-width="1" visibility="hidden"/>`;
+  ssvg.innerHTML = g;
+}
+
+// ── 원/달러 환율(KRW=X): 같은 날짜축, 높이만 따로. 그 구간의 최저~최고로 세로 눈금 ──
+const fsvg = document.getElementById('fsvg'), fbox = document.getElementById('fbox');
+const FH=200, FT=10, FB=10;
+let F = []; // [{t, d, v}]
+function fxAt(t){ let lo=0,hi=F.length-1,r=-1; while(lo<=hi){const m=(lo+hi)>>1; if(F[m].t<=t){r=m;lo=m+1;} else hi=m-1;} return r<0?null:F[r]; }
+function drawFx(){
+  if (!F.length || !view.length) return;
+  const fv = F.filter(x => x.t >= T0 && x.t <= T1);
+  if (!fv.length) return;
+  const lo = Math.floor(Math.min(...fv.map(x=>x.v))/50)*50, hi = Math.ceil(Math.max(...fv.map(x=>x.v))/50)*50 || lo+50;
+  const FY = v => FT + (hi - v)/(hi - lo || 1)*(FH-FT-FB);
+  const step = (hi-lo) > 400 ? 100 : 50;
+  let g='';
+  for (let v=lo; v<=hi; v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${FY(v)}" y2="${FY(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${FY(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  g += `<polyline points="${fv.map(x=>`${X(x.t).toFixed(1)},${FY(x.v).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--fx)" stroke-width="1.5"/>`;
+  const lf = fv[fv.length-1];
+  g += `<circle cx="${X(lf.t)}" cy="${FY(lf.v)}" r="4" fill="var(--fx)" stroke="var(--card)" stroke-width="2"/>`;
+  g += `<text x="${L+8}" y="${FT+14}" style="fill:var(--fg);font-family:var(--font);font-weight:600">원/달러 환율</text>`;
+  g += `<line id="fcur" x1="0" x2="0" y1="${FT}" y2="${FH-FB}" stroke="var(--sub)" stroke-width="1" visibility="hidden"/>`;
+  fsvg.innerHTML = g;
+}
+
 // 두 차트 어디에 올려도 같은 날짜로 세로선·툴팁을 맞춘다 (툴팁은 위 하락폭 차트 안에 띄운다)
 function move(ev){
   const r = ev.currentTarget.getBoundingClientRect(), px = (ev.clientX - r.left)/r.width*W;
   const tt = T0 + (px-L)/(W-L-R)*(T1-T0);
   let lo=0,hi=view.length-1; while(lo<hi){const m=(lo+hi)>>1; if(view[m].t<tt) lo=m+1; else hi=m;}
   const s=view[lo]; if(!s) return;
-  const cx=X(s.t), cy=Y(s.dd), cur=svg.querySelector('#cur'), dot=svg.querySelector('#dot'), vcur=vsvg.querySelector('#vcur');
+  const cx=X(s.t), cy=Y(s.dd), cur=svg.querySelector('#cur'), dot=svg.querySelector('#dot'), vcur=vsvg.querySelector('#vcur'), scur=ssvg.querySelector('#scur'), fcur=fsvg.querySelector('#fcur');
   cur.setAttribute('x1',cx); cur.setAttribute('x2',cx); cur.setAttribute('visibility','visible');
   dot.setAttribute('cx',cx); dot.setAttribute('cy',cy); dot.setAttribute('visibility','visible');
+  if (fcur) { fcur.setAttribute('x1',cx); fcur.setAttribute('x2',cx); fcur.setAttribute('visibility','visible'); }
+  if (scur) { scur.setAttribute('x1',cx); scur.setAttribute('x2',cx); scur.setAttribute('visibility','visible'); }
   if (vcur) { vcur.setAttribute('x1',cx); vcur.setAttribute('x2',cx); vcur.setAttribute('visibility','visible'); }
-  const vx = vixAt(s.t);
-  tip.hidden=false; tip.innerHTML=`${s.d}<br>${fmt(s.p)}원 · ${pct(s.dd)}<br>그때 고점 ${fmt(s.pk)}원` + (vx ? `<br>VIX ${vx.v.toFixed(2)}` : '');
+  const vx = vixAt(s.t), sx = spxAt(s.t), fx = fxAt(s.t);
+  tip.hidden=false; tip.innerHTML=`${s.d}<br>${fmt(s.p)}원 · ${pct(s.dd)}<br>그때 고점 ${fmt(s.pk)}원` + (sx ? `<br>S&P500 ${pct(sx.dd)} (${sx.d.slice(5)})` : '') + (fx ? `<br>환율 ${fmt(Math.round(fx.v*10)/10)}원` : '') + (vx ? `<br>VIX ${vx.v.toFixed(2)}` : '');
   const mr = svg.getBoundingClientRect(), bx = box.getBoundingClientRect(), lx = cx/W*mr.width + (mr.left-bx.left);
   tip.style.left = Math.max(6, Math.min(lx+12, bx.width - tip.offsetWidth - 6))+'px';
   tip.style.top = Math.min(cy/H*mr.height + 12, mr.height - tip.offsetHeight)+'px';
 }
 function leave(){
   tip.hidden=true;
-  for (const el of [svg.querySelector('#cur'), svg.querySelector('#dot'), vsvg.querySelector('#vcur')]) if (el) el.setAttribute('visibility','hidden');
+  for (const el of [svg.querySelector('#cur'), svg.querySelector('#dot'), vsvg.querySelector('#vcur'), ssvg.querySelector('#scur'), fsvg.querySelector('#fcur')]) if (el) el.setAttribute('visibility','hidden');
 }
-for (const el of [svg, vsvg]) { el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave); }
+for (const el of [svg, ssvg, fsvg, vsvg]) { el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave); }
 document.getElementById('seg').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return;
   for (const x of e.currentTarget.children) x.setAttribute('aria-pressed', String(x===b));
   draw(+b.dataset.y); });
@@ -154,6 +209,34 @@ const kst = t => new Date((t + 9*3600)*1000).toISOString().slice(0,10);
 fetch('/api/history/' + encodeURIComponent('360750.KS') + '?range=all', {cache:'no-store'})
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(j => { if (!j || !j.t || !j.t.length) return; const D = j.t.map((t,i) => [kst(t), Math.round(j.c[i])]); prep(D); draw(curY); })
+  .catch(() => {});
+// S&P500 전체 일봉 — 사상 최고가를 정확히 잡으려고 전체 기간을 받는다. 실패하면 이 영역은 숨긴다
+fetch('/api/history/' + encodeURIComponent('^GSPC') + '?range=all', {cache:'no-store'})
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(j => {
+    if (!j || !j.t || !j.t.length) return;
+    let pk = 0; P = [];
+    j.t.forEach((t,i) => { const p = j.c[i]; if (!(p > 0)) return; pk = Math.max(pk, p); P.push({ t: new Date(kst(t)+'T00:00:00').getTime(), d: kst(t), p, pk, dd: p/pk-1 }); });
+    const now = P[P.length-1], ath = P.find(x => x.p === now.pk);
+    spxHtml = `<span>S&amp;P500 <b>${pct(now.dd)}</b> (${now.d.slice(5).replace('-','/')} · 고점 ${ath.d})</span>`;
+    paintStats();
+    sbox.hidden = false;
+    drawSpx();
+  })
+  .catch(() => {});
+// 원/달러 환율 전체 일봉. 실패하면 이 영역은 숨긴다
+fetch('/api/history/' + encodeURIComponent('KRW=X') + '?range=all', {cache:'no-store'})
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(j => {
+    if (!j || !j.t || !j.t.length) return;
+    F = [];
+    j.t.forEach((t,i) => { const v = j.c[i]; if (v > 500) F.push({ t: new Date(kst(t)+'T00:00:00').getTime(), d: kst(t), v }); });
+    const now = F[F.length-1], yr = F.filter(x => x.t >= now.t - 365.25*864e5), ago = yr[0];
+    fxHtml = `<span>환율 <b>${fmt(Math.round(now.v*10)/10)}원</b> (1년 전 대비 ${now.v>=ago.v?'+':''}${pct(now.v/ago.v-1)})</span>`;
+    paintStats();
+    fbox.hidden = false;
+    drawFx();
+  })
   .catch(() => {});
 // VIX 전체 일봉(1990~) — 차트 + 요약 줄의 "이 수준 이상" 빈도. 실패하면 VIX 영역은 숨긴 채로 둔다.
 // 날짜는 미국 거래일: 야후 타임스탬프가 미국 장 시작 시각이라 KST로 바꿔도 같은 날짜다

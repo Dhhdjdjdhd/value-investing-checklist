@@ -14,6 +14,7 @@ import pandas as pd
 
 from checklist import DEFAULT, grade
 from fundamentals import DATA
+from prices import load_companies
 from valuation import VDEFAULT, intrinsic
 
 PANEL = DATA / "panel"
@@ -31,7 +32,10 @@ def load(mode="first"):
         m.columns = m.columns.astype(int)
     # 상품·코인 신탁, 펀드는 기업이 아니므로 유니버스·벤치마크에서 제외 (B14)
     info = ann.drop_duplicates("cik").set_index("cik")
-    nm = info["name"].fillna("").str.upper()
+    # companyfacts에는 회사 이름이 없어 패널 name이 비므로 companies.csv 이름을 쓴다 (2026-12-01)
+    names = load_companies().drop_duplicates("cik").set_index("cik")["name"]
+    nm = info["name"].fillna(names.reindex(info.index).rename("name")).fillna("").astype(str).str.upper()
+    assert (nm != "").mean() > 0.9, "회사 이름이 비어 신탁·펀드 필터가 작동하지 않음"
     bad = info.index[(info.sic.astype(str).isin(["6221", "6221.0"])) | nm.str.contains(r"\bTRUST\b|\bETF\b|\bFUND\b")]
     keep = [c for c in mc.columns if c not in set(bad)]
     return ann, mc[keep], tri[keep], dd[keep]

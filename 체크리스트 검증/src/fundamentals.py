@@ -138,9 +138,10 @@ def shares_today_basis(a, splits=None, tickers=None):
                 for d, r in zip(sp.date, sp.ratio):
                     basis = g["sh_filed"] if "sh_filed" in g else g["avail"]
                     sh[(basis < d).to_numpy()] *= r  # 그 값을 공시한 뒤에 일어난 분할만
-            out[g.index] = fix_units(pd.Series(sh).ffill().bfill().to_numpy())
+            # 앞으로만 채움: 나중 공시값으로 과거를 채우면 미래 정보가 된다 (2026-12-01)
+            out[g.index] = fix_units(pd.Series(sh).ffill().to_numpy())
             continue
-        sh = sh.ffill().bfill().to_numpy(copy=True)
+        sh = sh.ffill().to_numpy(copy=True)
         for i in range(len(sh) - 1, 0, -1):
             p, c = sh[i - 1], sh[i]
             if p <= 0:

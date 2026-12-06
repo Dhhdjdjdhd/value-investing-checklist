@@ -11,21 +11,21 @@ import type { StockMeta } from '@/lib/content';
 const MONITOR = { ticker: 'SNP500', name: 'S&P500', desc: '360750 · 모니터링' };
 
 // 비밀번호로 잠긴 고정 탭 — LTP(Long-Term Plan). 티커처럼 보이게 위장 (RETIRE.html 자체에도 동일 게이트가 있어 직접 URL 접근도 막는다)
-const RETIRE = { ticker: 'RETIRE', name: 'LTP', desc: '🔒 Long-term · 리서치' };
+const RETIRE = { ticker: 'RETIRE', name: 'LTP', desc: '🔒 LTP-1 · LTP-2' };
 const RETIRE_PW = '880115';
 const RETIRE_KEY = 'vic-retire-ok';
 
 // LTP 파생안 — 배당+나스닥 50:50 은퇴 플랜 (LTP와 같은 비밀번호·세션 키 공유)
 const DIVNDQ = { ticker: 'DIVNDQ', name: 'LTP-2', desc: '🔒 배당+나스닥 50:50' };
 
+// LTP 메뉴 하나 안에서 탭으로 전환 (2026-12-06 합침)
+const LTP_TABS = [
+  { ticker: RETIRE.ticker, label: 'LTP-1 · Long-term' },
+  { ticker: DIVNDQ.ticker, label: 'LTP-2 · 배당+나스닥 50:50' },
+];
+
 // 매매 계좌 실시간 대시보드 — 분석 보고서가 아닌 고정 탭
 const PORTFOLIO = { ticker: 'PORTFOLIO', name: '포트폴리오', desc: '보유·손익 실시간' };
-
-// 진입대기 감시판 — 품질 등급별 목표가 목록 (2026-10-21 품질 우주 1회차)
-const WATCH = { ticker: 'WATCH', name: '진입대기 32', desc: '등급별 목표가 감시판' };
-
-// 내재가치 요약표 — 종목별 시총 순위·내재가치·목표 매수가
-const VALUES = { ticker: 'VALUES', name: '내재가치 표', desc: '시총 순위·목표 매수가' };
 
 // 미국 테크 내재가치표 — 시총 상위 기술주의 내재가치·목표 매수가
 const USTECH = { ticker: 'USTECH', name: '미국 테크 표', desc: '내재가치·목표 매수가' };
@@ -184,7 +184,7 @@ export default function ReportTabs({ stocks }: { stocks: StockMeta[] }) {
           <button
             onClick={() => openLocked(RETIRE.ticker)}
             className={`mb-0.5 block w-full rounded px-3 py-2.5 text-left transition-colors ${
-              active === RETIRE.ticker
+              LTP_TABS.some((x) => x.ticker === active)
                 ? 'bg-navy text-white'
                 : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
             }`}
@@ -192,28 +192,10 @@ export default function ReportTabs({ stocks }: { stocks: StockMeta[] }) {
             <span className="block text-[14px] font-bold">{RETIRE.name}</span>
             <span
               className={`block text-[11px] ${
-                active === RETIRE.ticker ? 'text-white/70' : 'text-muted'
+                LTP_TABS.some((x) => x.ticker === active) ? 'text-white/70' : 'text-muted'
               }`}
             >
               {RETIRE.desc}
-            </span>
-          </button>
-
-          <button
-            onClick={() => openLocked(DIVNDQ.ticker)}
-            className={`mb-0.5 block w-full rounded px-3 py-2.5 text-left transition-colors ${
-              active === DIVNDQ.ticker
-                ? 'bg-navy text-white'
-                : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
-            }`}
-          >
-            <span className="block text-[14px] font-bold">{DIVNDQ.name}</span>
-            <span
-              className={`block text-[11px] ${
-                active === DIVNDQ.ticker ? 'text-white/70' : 'text-muted'
-              }`}
-            >
-              {DIVNDQ.desc}
             </span>
           </button>
 
@@ -236,42 +218,6 @@ export default function ReportTabs({ stocks }: { stocks: StockMeta[] }) {
           </button>
 
           <div className="my-2 border-t border-line" />
-
-          <button
-            onClick={() => select(WATCH.ticker)}
-            className={`mb-0.5 block w-full rounded px-3 py-2.5 text-left transition-colors ${
-              active === WATCH.ticker
-                ? 'bg-navy text-white'
-                : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
-            }`}
-          >
-            <span className="block text-[14px] font-bold">{WATCH.name}</span>
-            <span
-              className={`block text-[11px] ${
-                active === WATCH.ticker ? 'text-white/70' : 'text-muted'
-              }`}
-            >
-              {WATCH.desc}
-            </span>
-          </button>
-
-          <button
-            onClick={() => select(VALUES.ticker)}
-            className={`mb-0.5 block w-full rounded px-3 py-2.5 text-left transition-colors ${
-              active === VALUES.ticker
-                ? 'bg-navy text-white'
-                : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
-            }`}
-          >
-            <span className="block text-[14px] font-bold">{VALUES.name}</span>
-            <span
-              className={`block text-[11px] ${
-                active === VALUES.ticker ? 'text-white/70' : 'text-muted'
-              }`}
-            >
-              {VALUES.desc}
-            </span>
-          </button>
 
           <button
             onClick={() => select(USTECH.ticker)}
@@ -358,13 +304,33 @@ export default function ReportTabs({ stocks }: { stocks: StockMeta[] }) {
         </div>
       </aside>
 
-      {/* key를 주어 탭 전환 시 iframe이 새로 마운트되도록 한다(스크롤 위치 초기화) */}
-      <iframe
-        key={active}
-        src={`/reports/${active}.html`}
-        title={`${active} 분석 보고서`}
-        className="h-full flex-1 border-0"
-      />
+      <div className="flex h-full min-w-0 flex-1 flex-col">
+        {/* LTP 계열일 때만 위에 탭 줄 — 잠금은 메뉴에서 이미 통과했다 */}
+        {LTP_TABS.some((x) => x.ticker === active) && (
+          <div className="flex shrink-0 gap-1 border-b border-line bg-white px-3 pt-2">
+            {LTP_TABS.map((x) => (
+              <button
+                key={x.ticker}
+                onClick={() => setActive(x.ticker)}
+                className={`rounded-t px-3 py-1.5 text-[13px] font-bold transition-colors ${
+                  active === x.ticker
+                    ? 'bg-navy text-white'
+                    : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
+                }`}
+              >
+                {x.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* key를 주어 탭 전환 시 iframe이 새로 마운트되도록 한다(스크롤 위치 초기화) */}
+        <iframe
+          key={active}
+          src={`/reports/${active}.html`}
+          title={`${active} 분석 보고서`}
+          className="w-full flex-1 border-0"
+        />
+      </div>
 
       {/* vic-home-fab: 사이드바가 숨겨지는 모바일에서만 노출되는 홈 버튼 (globals.css에서 제어) */}
       <Link
