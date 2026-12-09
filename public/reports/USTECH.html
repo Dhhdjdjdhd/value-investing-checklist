@@ -66,6 +66,8 @@
   .mstats b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
   .mseg { display: flex; gap: 6px; margin-bottom: 8px; }
   .mseg button { font: inherit; font-size: 12.5px; border: 1px solid var(--gridline); background: var(--page); color: var(--text-secondary); border-radius: 7px; padding: 3px 10px; cursor: pointer; }
+  .mseg #mlog { margin-left: 10px; }
+  .mseg #mlog.on { background: #2563eb; border-color: #2563eb; color: #fff; }
   .mseg button.on { color: var(--text-primary); border-color: var(--text-primary); font-weight: 700; }
   .mchart { position: relative; }
   .mchart svg { display: block; width: 100%; height: auto; }
@@ -314,7 +316,7 @@
   <div class="mbox">
     <div class="mhead"><h3 id="mtitle"></h3><div class="mbtns"><button class="mclose" id="mmax" aria-label="최대화" title="최대화">⤢</button><button class="mclose" id="mclose" aria-label="닫기" title="닫기 (Esc)">✕</button></div></div>
     <div class="mstats" id="mstats">불러오는 중…</div>
-    <div class="mseg" id="mseg"><button data-y="1">1년</button><button data-y="3" class="on">3년</button><button data-y="10">10년</button><button data-y="0">전체</button></div>
+    <div class="mseg" id="mseg"><button data-y="1">1년</button><button data-y="3" class="on">3년</button><button data-y="10">10년</button><button data-y="0">전체</button><button id="mlog" title="Y축 로그 눈금 (비율이 같으면 같은 높이)">로그</button></div>
     <div class="mchart" id="mchart"><svg id="msvg" viewBox="0 0 800 460" role="img" aria-label="가격과 고점 대비 하락폭"></svg><div class="mtip" id="mtip" hidden></div></div>
     <p class="mnote">위: 종가(달러, 분할 반영·배당 제외)와 목표 매수가(점선). 아래: 그날까지의 최고 종가 대비 하락폭. 데이터: 야후 파이낸스.</p>
   </div>
@@ -401,6 +403,23 @@
       })
       .catch(function () { if (me === cur) document.getElementById('mstats').textContent = '가격 기록을 불러오지 못했습니다.'; });
   }
+  // Y축 로그 눈금 (2026-12-08) — 선택은 이 브라우저에만 기억
+  var LOGKEY = 'vic-chart-log', logY = false;
+  try { logY = localStorage.getItem(LOGKEY) === '1'; } catch (e) {}
+  // 가격 눈금: 선형은 step 간격, 로그는 10배 → 1·2·5 → 촘촘한 순으로 4개 이상 나오는 첫 세트
+  function yTicks(lo, hi, step) {
+    var lin = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) lin.push(v);
+    if (!logY) return lin;
+    var sets = [[1], [1, 2, 5], [1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9]];
+    for (var s = 0; s < sets.length; s++) {
+      var t = [];
+      for (var k = Math.floor(Math.log10(lo)); k <= Math.ceil(Math.log10(hi)); k++)
+        sets[s].forEach(function (m) { var x = +(m * Math.pow(10, k)).toPrecision(6); if (x >= lo && x <= hi) t.push(x); });
+      if (t.length >= 4) return t;
+    }
+    return lin;
+  }
   // 최대화면 차트 영역을 화면 크기(픽셀)에 맞춰 다시 잡는다. 기본은 800×460 비율
   function size() {
     if (big) {
@@ -421,11 +440,11 @@
     var lo = Math.min.apply(null, ps) * 0.95, hi = Math.max.apply(null, ps) * 1.03;
     var mn = Math.min(-0.2, Math.floor(Math.min.apply(null, view.map(function (x) { return x.dd; })) * 10) / 10);
     X = function (t) { return L + (t - T0) / (T1 - T0 || 1) * (W - L - R); };
-    Y1 = function (v) { return PT + (hi - v) / (hi - lo) * PH; };
+    Y1 = function (v) { return logY ? PT + (Math.log(hi) - Math.log(v)) / (Math.log(hi) - Math.log(lo)) * PH : PT + (hi - v) / (hi - lo) * PH; };
     Y2 = function (v) { return DT + v / mn * DH; };
     var g = '', i, step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))), e = (hi - lo) / 4 / step;
     step *= e >= 5 ? 5 : e >= 2 ? 2 : 1;
-    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y1(v) + '" y2="' + Y1(v) + '" stroke="var(--gridline)"/><text x="' + (L - 6) + '" y="' + (Y1(v) + 4) + '" text-anchor="end">' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : +v.toFixed(2)) + '</text>';
+    yTicks(lo, hi, step).forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y1(v) + '" y2="' + Y1(v) + '" stroke="var(--gridline)"/><text x="' + (L - 6) + '" y="' + (Y1(v) + 4) + '" text-anchor="end">' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : +v.toFixed(2)) + '</text>'; });
     var dstep = mn <= -0.6 ? 0.2 : 0.1;
     for (var k = 0; k * -dstep >= mn - 1e-9; k++) { var dv = -dstep * k; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y2(dv) + '" y2="' + Y2(dv) + '" stroke="var(--gridline)"/><text x="' + (L - 6) + '" y="' + (Y2(dv) + 4) + '" text-anchor="end">' + (k ? '−' + Math.round(dstep * k * 100) : 0) + '%</text>'; }
     var y0 = new Date(T0).getFullYear(), y9 = new Date(T1).getFullYear(), every = Math.max(1, Math.ceil((y9 - y0) / 8));
@@ -454,9 +473,16 @@
   });
   svg.addEventListener('pointerleave', function () { tip.hidden = true; var c = svg.querySelector('#mcur'); if (c) c.setAttribute('visibility', 'hidden'); });
   document.getElementById('mseg').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
+    var b = e.target.closest('button'); if (!b || b.id === 'mlog') return;
     years = +b.dataset.y;
-    Array.prototype.forEach.call(this.children, function (x) { x.className = x === b ? 'on' : ''; });
+    Array.prototype.forEach.call(this.children, function (x) { if (x.id !== 'mlog') x.className = x === b ? 'on' : ''; });
+    draw();
+  });
+  var mlog = document.getElementById('mlog');
+  mlog.className = logY ? 'on' : '';
+  mlog.addEventListener('click', function () {
+    logY = !logY; mlog.className = logY ? 'on' : '';
+    try { localStorage.setItem(LOGKEY, logY ? '1' : '0'); } catch (e) {}
     draw();
   });
   function setBig(on) {

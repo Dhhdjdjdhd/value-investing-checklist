@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국 내재가치·목표 매수가</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface-1: #fcfcfb;
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+    --gridline: #e1e0d9; --border: rgba(11,11,11,0.10);
+    --delta-good: #006300; --status-critical: #d03b3b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface-1: #1a1a19;
+      --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
+      --gridline: #2c2c2a; --border: rgba(255,255,255,0.10);
+      --delta-good: #0ca30c;
+    }
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--page); color: var(--text-primary); font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; line-height: 1.6; padding: 32px 16px 64px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { margin-bottom: 24px; }
+  .kicker { font-size: 13px; color: var(--text-muted); letter-spacing: .04em; }
+  h1 { font-size: 28px; font-weight: 800; margin: 4px 0 2px; }
+  .sub { color: var(--text-secondary); font-size: 14px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  h2 { font-size: 18px; font-weight: 700; margin-bottom: 14px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap; }
+  th { text-align: right; font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 0 10px 8px; border-bottom: 1px solid var(--gridline); }
+  td { text-align: right; padding: 10px; border-bottom: 1px solid var(--gridline); font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+  td.name { font-weight: 700; }
+  td.target { font-weight: 700; }
+  .below { color: var(--delta-good); font-weight: 700; }
+  .above { color: var(--status-critical); font-weight: 700; }
+  ul.notes { color: var(--text-secondary); font-size: 13.5px; padding-left: 18px; }
+  ul.notes li { margin-bottom: 6px; }
+  ul.notes strong { color: var(--text-primary); }
+  .calc { padding: 14px 0; border-top: 1px solid var(--gridline); }
+  .calc:first-of-type { border-top: 0; padding-top: 0; }
+  .calc:last-child { padding-bottom: 0; }
+  h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  h3 span { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 6px; }
+  .calc p { font-size: 13.5px; color: var(--text-secondary); overflow-wrap: anywhere; }
+  .calc p b { color: var(--text-primary); font-weight: 600; }
+  .calc p.note { color: var(--text-muted); font-size: 12.5px; }
+  .formula { font-size: 14px; background: var(--page); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; color: var(--text-primary); }
+  .formula:last-child { margin-bottom: 0; }
+  /* 종목 팝업: 줄을 누르면 고점 대비 하락폭·가격 차트 (USTECH와 동일) */
+  tbody tr { cursor: pointer; }
+  tbody tr:hover td { background: var(--page); }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal[hidden] { display: none; }
+  .mbox { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto; padding: 20px; }
+  .mhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .mhead h3 { font-size: 18px; margin: 0; }
+  .mclose { font: inherit; font-size: 20px; line-height: 1; background: none; border: 0; color: var(--text-muted); cursor: pointer; padding: 4px 8px; }
+  .mstats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-secondary); margin: 10px 0; }
+  .mstats b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .mseg { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mseg button { font: inherit; font-size: 12.5px; border: 1px solid var(--gridline); background: var(--page); color: var(--text-secondary); border-radius: 7px; padding: 3px 10px; cursor: pointer; }
+  .mseg #mlog { margin-left: 10px; }
+  .mseg #mlog.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .mseg button.on { color: var(--text-primary); border-color: var(--text-primary); font-weight: 700; }
+  .mchart { position: relative; }
+  .mchart svg { display: block; width: 100%; height: auto; }
+  .mchart svg text { fill: var(--text-muted); font-size: 11px; }
+  .mtip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mbtns { display: flex; gap: 2px; }
+  .mbox.big { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; }
+  .modal.bigm { padding: 0; }
+  .mnote { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker" id="asof">현재가 불러오는 중… (못 받으면 2026-12-08 장중가)</div>
+    <h1>한국 내재가치·목표 매수가</h1>
+    <p class="sub">줄을 누르면 고점 대비 하락폭·가격 차트가 열립니다. 현재가 ÷ 목표가가 낮은 순(목표가 아래로 많이 내려간 종목이 위). 첫 열은 이 표 안의 시총 순위. 목표 매수가 = 내재가치 × 0.8 (한국 종목은 등급 검증 전이라 모두 일반)</p>
+  </header>
+
+  <section class="card">
+    <h2>삼성전자·SK하이닉스 + 해자 후보 9개</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>시총 순위</th><th>회사</th><th>종목코드</th><th>시총</th><th>현재가</th><th>내재가치</th><th>목표 매수가</th><th>현재가 ÷ 목표가</th><th>방식</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td class="name">삼성전자</td><td>005930</td><td>1,240조</td><td>187,000원</td><td>116,735원</td><td class="target">93,388원</td><td class="above">+100%</td><td>경기순환</td></tr>
+          <tr><td>2</td><td class="name">SK하이닉스</td><td>000660</td><td>891조</td><td>1,270,000원</td><td>534,589원</td><td class="target">427,671원</td><td class="above">+197%</td><td>경기순환</td></tr>
+          <tr><td>3</td><td class="name">한미반도체</td><td>042700</td><td>16.2조</td><td>171,000원</td><td>20,482원</td><td class="target">16,386원</td><td class="above">+944%</td><td>경기순환</td></tr>
+          <tr><td>4</td><td class="name">현대글로비스</td><td>086280</td><td>16.1조</td><td>214,000원</td><td>244,554원</td><td class="target">195,643원</td><td class="above">+9%</td><td>일반</td></tr>
+          <tr><td>5</td><td class="name">코웨이</td><td>021240</td><td>7.2조</td><td>101,600원</td><td>105,727원</td><td class="target">84,581원</td><td class="above">+20%</td><td>일반</td></tr>
+          <tr><td>6</td><td class="name">오리온</td><td>271560</td><td>4.6조</td><td>116,100원</td><td>126,463원</td><td class="target">101,170원</td><td class="above">+15%</td><td>일반</td></tr>
+          <tr><td>7</td><td class="name">F&amp;F</td><td>383220</td><td>2.5조</td><td>66,200원</td><td>91,362원</td><td class="target">73,089원</td><td class="below">−9%</td><td>일반</td></tr>
+          <tr><td>8</td><td class="name">BGF리테일</td><td>282330</td><td>2.3조</td><td>130,700원</td><td>130,064원</td><td class="target">104,051원</td><td class="above">+26%</td><td>일반</td></tr>
+          <tr><td>9</td><td class="name">제일기획</td><td>030000</td><td>2.0조</td><td>19,570원</td><td>21,176원</td><td class="target">16,941원</td><td class="above">+16%</td><td>일반</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>읽는 법</h2>
+    <ul class="notes">
+      <li><strong>모두 참고용 단순 계산입니다.</strong> 성장률은 제가 정한 값이고, 목표가 아래라고 해서 매수 신호는 아닙니다. 아직 종목별 완주 분석(02.종목분석)이 없습니다.</li>
+      <li><strong>고른 기준:</strong> 2025 결산 코스피 시총 1조 이상 중 ROIC 5년 중앙값 12% 이상(한국 백테스트 B안 문턱), 그중 10년 최저 ROIC도 플러스인 종목을 해자 후보로 봤습니다. 삼성전자(8.9%)·SK하이닉스(11.1%)는 이 문턱을 넘지 못하지만 요청에 따라 경기순환 방식으로 넣었습니다. 한미반도체는 ROIC는 높지만 경기순환이라 같은 방식입니다.</li>
+      <li><strong>재무 출처:</strong> DART 연결재무제표. 최근 12개월 = 2025 사업보고서 − 2025 3분기 누적 + 2026 3분기 누적. ROIC는 미국과 같은 산식(현금 미차감)입니다.</li>
+      <li><strong>기준 EPS:</strong> 지배주주 순이익 EPS와 영업이익 × (1 − 최근 12개월 유효세율) EPS 중 낮은 값. F&amp;F(순이익 기준 13,099원 → 9,539원)와 SK하이닉스(269,213원 → 223,043원)는 평가이익 등이 섞여 영업이익 쪽이 낮았습니다. 순현금은 더하지 않았습니다(삼성전자 현금성자산 2026 3분기 말 90.8조).</li>
+      <li><strong>10년 뒤 PER이 낮습니다:</strong> 한국 종목은 5년 PER 중앙값 자체가 7.8~12.2배라 × 0.6을 하면 4.7~7.3배가 됩니다. 미국 표와 같은 규칙을 그대로 쓴 결과이고, 코리아 디스카운트를 이중으로 반영했을 수 있습니다.</li>
+      <li><strong>경기순환 3종:</strong> 지금은 메모리 초호황입니다. 삼성전자 최근 12개월 영업이익 274조(2025년 44조), SK하이닉스 201조(2025년 47조). 호황 EPS를 2년만 인정하고 정상 EPS(2021~2025 EPS 중앙값)로 돌아간다고 가정했기 때문에, 호황이 길어지면 값이 크게 낮게 나옵니다. 한미반도체는 시장 가격의 근거가 HBM 장비 성장 기대여서 이 틀로 평가하기 어렵습니다.</li>
+      <li><strong>현금 주의:</strong> 코웨이는 최근 12개월 영업현금흐름이 −1,760억입니다(렌탈자산 투자가 영업활동에 잡힘).</li>
+      <li><strong>해자 성격(잠정):</strong> 코웨이 렌탈 구독·전환비용, 오리온 브랜드·해외 유통망, BGF리테일 편의점 점포망, F&amp;F 브랜드(MLB는 라이선스), 제일기획·현대글로비스는 계열사 물량 의존이라 해자는 약한 편.</li>
+      <li><strong>최근 1년 점검(언론 보도 기준, DART 원문 아님):</strong>
+        삼성전자 — 11월 PC DRAM 고정가 상승률 +1.8%로 둔화, NAND 23개월 만에 하락(트렌드포스, 11/30). 사이클 고점 신호.
+        · SK하이닉스 — HBM 점유율 50%, 2027년 물량 조기 완판(머니투데이 10/19). 3분기 순이익 감소는 외환·투자자산 평가손실 32.6조(회사 뉴스룸).
+        · 코웨이 — 해외 매출 +26%(3분기, SBS Biz 11/6). 차입금 1.48조 → 2.67조(IB토마토 9/14), 행동주의 펀드와 지배구조 갈등.
+        · 오리온 — 3분기 매출 +11%, 해외 비중 70% 넘음(인사이트 11/17). 2024년 순이익이 2025년보다 컸던 이유는 미확인.
+        · BGF리테일 — 3분기 영업이익 +3.2%, 포화 시장·가맹 규제 리스크(SBS Biz).
+        · F&amp;F — 3분기 매출 −4.7%, 영업이익 −15.3%, 중국 MLB 재고 조정(딜사이트). <b>MLB 라이선스 만기는 미확인</b>.
+        · 제일기획 — 3분기 매출 −12.6%, 삼성 계열 광고비 축소, 매출총이익의 약 70%가 계열사(허프포스트코리아).
+        · 현대글로비스 — 2025년 순이익 +55%의 일부는 톤세제에 따른 유효세율 하락(CEO스코어 1/29). 미국 중국산 선박 입항수수료는 2027-01-09까지 유예.
+        · 한미반도체 — SK하이닉스가 한화세미텍에 TC본더를 나눠 발주, 마이크론은 ASMPT와 듀얼 벤더(MTN 6/8). 해자 약화 쪽.</li>
+      <li><strong>해자 영향(잠정):</strong> 강화 SK하이닉스 · 중립 삼성전자·코웨이·오리온·BGF리테일·현대글로비스 · 약화 F&amp;F·제일기획·한미반도체.</li>
+      <li><strong>시총:</strong> 보통주 현재가 × 전체 주식수(삼성전자는 우선주 포함)로 낸 근사치입니다.</li>
+      <li><strong>기준일:</strong> 현재가·시총·"현재가 ÷ 목표가"는 페이지를 열 때 실시간으로 받아 1분마다 갱신합니다(못 받은 종목은 12/8 장중가). 내재가치·목표가는 2026-12-08 계산값입니다.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>계산 공식</h2>
+    <div class="formula"><b>일반 공식</b><br>내재가치 = 1~10년 EPS 현재가치 합 + 10년차 EPS × 10년 뒤 PER ÷ (1 + 할인율)^10<br>할인율 10%, 10년 뒤 PER = 5년(2021~2025) PER 중앙값 × 0.6 (상한 22배)</div>
+    <div class="formula"><b>경기순환 공식</b> (삼성전자·SK하이닉스·한미반도체)<br>1~2년차는 최근 12개월 EPS 그대로, 3년차부터 정상 EPS(2021~2025 EPS 중앙값)에서 연 5%씩 키웁니다. 10년 뒤 PER 10배. 나머지 계산은 일반 공식과 같습니다.</div>
+    <div class="formula"><b>목표 매수가</b><br>목표 매수가 = 내재가치 × 0.8</div>
+  </section>
+  <section class="card">
+    <h2>종목별 계산</h2>
+    <div>
+      <div class="calc">
+        <h3>삼성전자<span>005930</span></h3>
+        <p><b>입력:</b> 호황 EPS 32,106원 2년 · 3년차 정상 EPS 5,777원, 이후 연 5% · 할인율 10% · 10년 뒤 PER 10배</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 8,129원 × 10배 ÷ 1.1^10 = 현재가치 31,340원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 85,395원 + 31,340원 = 116,735원</p>
+        <p><b>목표 매수가:</b> 116,735원 × 0.8 = 93,388원</p>
+        <p class="note">최근 12개월 지배주주 순이익 212.9조 ÷ 66.3억 주(우선주 포함). 영업이익 세후 EPS 32,387원(유효세율 21.7%)보다 낮아 순이익 쪽을 썼습니다.</p>
+      </div>
+      <div class="calc">
+        <h3>SK하이닉스<span>000660</span></h3>
+        <p><b>입력:</b> 호황 EPS 223,043원 2년 · 3년차 정상 EPS 13,965원, 이후 연 5% · 할인율 10% · 10년 뒤 PER 10배</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 19,650원 × 10배 ÷ 1.1^10 = 현재가치 75,760원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 458,829원 + 75,760원 = 534,589원</p>
+        <p><b>목표 매수가:</b> 534,589원 × 0.8 = 427,671원</p>
+        <p class="note">영업이익 200.7조 × (1 − 22.0%) ÷ 7.02억 주. 순이익 기준 EPS는 269,213원입니다.</p>
+      </div>
+      <div class="calc">
+        <h3>한미반도체<span>042700</span></h3>
+        <p><b>입력:</b> 호황 EPS 2,016원 2년 · 3년차 정상 EPS 1,608원, 이후 연 5% · 할인율 10% · 10년 뒤 PER 10배</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 2,263원 × 10배 ÷ 1.1^10 = 현재가치 8,723원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 11,759원 + 8,723원 = 20,482원</p>
+        <p><b>목표 매수가:</b> 20,482원 × 0.8 = 16,386원</p>
+        <p class="note">현재가 기준 최근 12개월 PER 약 85배입니다.</p>
+      </div>
+      <div class="calc">
+        <h3>현대글로비스<span>086280</span></h3>
+        <p><b>입력:</b> 기준 EPS 22,353원 · 성장 6%/4% · 할인율 10% · 10년 뒤 PER 4.7배(7.8 × 0.6)</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 36,395원 × 4.7배 ÷ 1.1^10 = 현재가치 65,669원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 178,885원 + 65,669원 = 244,554원</p>
+        <p><b>목표 매수가:</b> 244,554원 × 0.8 = 195,643원</p>
+        <p class="note">영업이익 세후 EPS(유효세율 19.8%)가 순이익 EPS 22,987원보다 낮아 그쪽을 썼습니다. 다만 19.8%는 톤세제로 낮아진 세율이라, 법정세율 수준이면 기준 EPS가 더 낮아집니다.</p>
+      </div>
+      <div class="calc">
+        <h3>코웨이<span>021240</span></h3>
+        <p><b>입력:</b> 기준 EPS 8,748원 · 성장 7%/5% · 할인율 10% · 10년 뒤 PER 5.3배(8.9 × 0.6)</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 15,659원 × 5.3배 ÷ 1.1^10 = 현재가치 32,238원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 73,488원 + 32,238원 = 105,727원</p>
+        <p><b>목표 매수가:</b> 105,727원 × 0.8 = 84,581원</p>
+        <p class="note">2020~2025 EPS 연평균 약 9% 성장이라 7%/5%로 잡았습니다.</p>
+      </div>
+      <div class="calc">
+        <h3>오리온<span>271560</span></h3>
+        <p><b>입력:</b> 기준 EPS 9,401원 · 성장 7%/5% · 할인율 10% · 10년 뒤 PER 7.3배(12.2 × 0.6)</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 16,827원 × 7.3배 ÷ 1.1^10 = 현재가치 47,490원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 78,973원 + 47,490원 = 126,463원</p>
+        <p><b>목표 매수가:</b> 126,463원 × 0.8 = 101,170원</p>
+        <p class="note">유효세율이 31.3%로 높아 영업이익 세후 EPS(10,707원)보다 순이익 EPS가 낮았습니다.</p>
+      </div>
+      <div class="calc">
+        <h3>F&amp;F<span>383220</span></h3>
+        <p><b>입력:</b> 기준 EPS 9,539원 · 성장 3%/3% · 할인율 10% · 10년 뒤 PER 4.8배(8.0 × 0.6)</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 12,820원 × 4.8배 ÷ 1.1^10 = 현재가치 23,725원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 67,637원 + 23,725원 = 91,362원</p>
+        <p><b>목표 매수가:</b> 91,362원 × 0.8 = 73,089원</p>
+        <p class="note">순이익 EPS 13,099원에는 영업 외 이익이 섞여 있어 영업이익 세후 EPS를 썼습니다. 2022년 이후 EPS가 정체라 성장은 3%로 낮게 잡았습니다.</p>
+      </div>
+      <div class="calc">
+        <h3>BGF리테일<span>282330</span></h3>
+        <p><b>입력:</b> 기준 EPS 12,159원 · 성장 3%/3% · 할인율 10% · 10년 뒤 PER 7.0배(11.6 × 0.6)</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 16,341원 × 7.0배 ÷ 1.1^10 = 현재가치 43,850원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 86,214원 + 43,850원 = 130,064원</p>
+        <p><b>목표 매수가:</b> 130,064원 × 0.8 = 104,051원</p>
+        <p class="note">2022~2025 EPS가 11,200원대에서 정체라 성장은 3%로 잡았습니다.</p>
+      </div>
+      <div class="calc">
+        <h3>제일기획<span>030000</span></h3>
+        <p><b>입력:</b> 기준 EPS 1,976원 · 성장 4%/3% · 할인율 10% · 10년 뒤 PER 6.2배(10.3 × 0.6)</p>
+        <p><b>10년 뒤 주가:</b> 10년차 EPS 2,788원 × 6.2배 ÷ 1.1^10 = 현재가치 6,642원</p>
+        <p><b>내재가치:</b> 1~10년 EPS 현재가치 합 14,534원 + 6,642원 = 21,176원</p>
+        <p><b>목표 매수가:</b> 21,176원 × 0.8 = 16,941원</p>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="mbox">
+    <div class="mhead"><h3 id="mtitle"></h3><div class="mbtns"><button class="mclose" id="mmax" aria-label="최대화" title="최대화">⤢</button><button class="mclose" id="mclose" aria-label="닫기" title="닫기 (Esc)">✕</button></div></div>
+    <div class="mstats" id="mstats">불러오는 중…</div>
+    <div class="mseg" id="mseg"><button data-y="1">1년</button><button data-y="3" class="on">3년</button><button data-y="10">10년</button><button data-y="0">전체</button><button id="mlog" title="Y축 로그 눈금 (비율이 같으면 같은 높이)">로그</button></div>
+    <div class="mchart" id="mchart"><svg id="msvg" viewBox="0 0 800 460" role="img" aria-label="가격과 고점 대비 하락폭"></svg><div class="mtip" id="mtip" hidden></div></div>
+    <p class="mnote">위: 종가(원, 분할 반영·배당 제외)와 목표 매수가(점선). 아래: 그날까지의 최고 종가 대비 하락폭. 데이터: 야후 파이낸스.</p>
+  </div>
+</div>
+<script>
+// 한국 종목은 코스피(.KS) — 표에는 6자리 코드만 쓰고 API 호출 때 붙인다
+var KS = function (code) { return code + '.KS'; };
+var won = function (v) { return Math.round(v).toLocaleString('ko-KR') + '원'; };
+
+// 현재가 실시간 갱신: /api/quote(한국은 네이버 우선)로 받아 현재가·시총·현재가÷목표가를 다시 계산한다
+(function () {
+  var rows = Array.prototype.slice.call(document.querySelectorAll('tbody tr'));
+  var num = function (s) { return Number(String(s).replace(/[^0-9.]/g, '')); };
+  var base = rows.map(function (r) {
+    var td = r.children;
+    return { sym: td[2].textContent.trim(), price: num(td[4].textContent), target: num(td[6].textContent), cap: num(td[3].textContent) * 1e12 };
+  });
+  var capTxt = function (v) { v /= 1e12; return (v >= 100 ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(1)) + '조'; };
+  // 현재가 ÷ 목표가가 낮은 순으로 줄을 다시 세운다
+  var gap = base.map(function (b) { return b.price / b.target - 1; });
+  var tbody = rows[0].parentNode;
+  function sortRows() {
+    rows.map(function (r, i) { return i; })
+      .sort(function (a, b) { return gap[a] - gap[b]; })
+      .forEach(function (i) { tbody.appendChild(rows[i]); });
+  }
+  sortRows();
+  function refresh() {
+    Promise.all(base.map(function (b) {
+      return fetch('/api/quote/' + encodeURIComponent(KS(b.sym)), { cache: 'no-store' })
+        .then(function (x) { return x.ok ? x.json() : null; })
+        .then(function (q) { return q && !q.error && q.price ? q : null; })
+        .catch(function () { return null; });
+    })).then(function (qs) {
+      var ok = 0, open = false, asOf = '';
+      qs.forEach(function (q, i) {
+        if (!q) return;
+        ok++; if (q.marketState === 'REGULAR') open = true; asOf = q.asOf || asOf;
+        var b = base[i], td = rows[i].children, g = q.price / b.target - 1;
+        gap[i] = g;
+        td[4].textContent = won(q.price);
+        td[3].textContent = capTxt(b.cap * q.price / b.price);
+        td[7].textContent = (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(Math.round(g * 100)) + '%';
+        td[7].className = g > 0 ? 'above' : 'below';
+      });
+      sortRows();
+      document.getElementById('asof').textContent = ok
+        ? '현재가 ' + (open ? '실시간' : '최근 종가') + ' · ' + asOf + ' · ' + ok + '/' + base.length + '종목 갱신 (내재가치·목표가는 2026-12-08 계산)'
+        : '현재가를 받지 못해 2026-12-08 장중가로 표시';
+    });
+  }
+  refresh(); setInterval(refresh, 60000);
+})();
+
+// ── 종목 팝업: 줄 클릭 → 전체 일봉으로 가격·고점 대비 하락폭 차트 ──
+(function () {
+  var modal = document.getElementById('modal'), svg = document.getElementById('msvg'), tip = document.getElementById('mtip');
+  var S = [], cur = null, years = 3, view = [], X, Y1, Y2, T0, T1;
+  var W = 800, H = 460, L = 64, R = 14, PT = 12, PH = 250, DT = 290, DH = 150, big = false;
+  var pct = function (x) { return (x * 100).toFixed(1) + '%'; };
+  // 날짜 문자열은 로컬(KST) 기준으로 만든다 (toISOString은 UTC라 하루 밀림)
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  var day = function (s) { var d = new Date(s * 1000); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+  function open(tr) {
+    var td = tr.children;
+    cur = { sym: td[2].textContent.trim(), name: td[1].textContent.trim(), target: Number(td[6].textContent.replace(/[^0-9.]/g, '')) };
+    document.getElementById('mtitle').textContent = cur.name + ' ' + cur.sym;
+    document.getElementById('mstats').textContent = '불러오는 중…'; svg.innerHTML = ''; S = [];
+    modal.hidden = false;
+    var me = cur;
+    fetch('/api/history/' + encodeURIComponent(KS(cur.sym)) + '?range=all', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (j) {
+        if (me !== cur) return;
+        var pk = 0; S = [];
+        j.t.forEach(function (s, i) { var p = j.c[i]; if (!(p > 0)) return; pk = Math.max(pk, p); S.push({ t: s * 1000, d: day(s), p: p, pk: pk, dd: p / pk - 1 }); });
+        if (!S.length) throw 0;
+        var last = S[S.length - 1], ath = S.filter(function (x) { return x.p === last.pk; })[0];
+        var min = S.reduce(function (a, b) { return b.dd < a.dd ? b : a; });
+        var y1 = S.filter(function (x) { return x.t >= last.t - 365.25 * 864e5; }), hi1 = Math.max.apply(null, y1.map(function (x) { return x.p; }));
+        document.getElementById('mstats').innerHTML =
+          '<span>현재 <b>' + won(last.p) + '</b> (' + last.d + ')</span>' +
+          '<span>사상 최고 대비 <b>' + pct(last.dd) + '</b> (고점 ' + won(ath.p) + ', ' + ath.d + ')</span>' +
+          '<span>1년 최고 대비 <b>' + pct(last.p / hi1 - 1) + '</b></span>' +
+          '<span>목표가 ' + won(cur.target) + '까지 <b>' + pct(cur.target / last.p - 1) + '</b></span>' +
+          '<span>상장 이후 최대 하락 <b>' + pct(min.dd) + '</b> (' + min.d + ')</span>';
+        draw();
+      })
+      .catch(function () { if (me === cur) document.getElementById('mstats').textContent = '가격 기록을 불러오지 못했습니다.'; });
+  }
+  // Y축 로그 눈금 (2026-12-08) — 선택은 이 브라우저에만 기억
+  var LOGKEY = 'vic-chart-log', logY = false;
+  try { logY = localStorage.getItem(LOGKEY) === '1'; } catch (e) {}
+  // 가격 눈금: 선형은 step 간격, 로그는 10배 → 1·2·5 → 촘촘한 순으로 4개 이상 나오는 첫 세트
+  function yTicks(lo, hi, step) {
+    var lin = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi; v += step) lin.push(v);
+    if (!logY) return lin;
+    var sets = [[1], [1, 2, 5], [1, 1.5, 2, 3, 4, 5, 6, 7, 8, 9]];
+    for (var s = 0; s < sets.length; s++) {
+      var t = [];
+      for (var k = Math.floor(Math.log10(lo)); k <= Math.ceil(Math.log10(hi)); k++)
+        sets[s].forEach(function (m) { var x = +(m * Math.pow(10, k)).toPrecision(6); if (x >= lo && x <= hi) t.push(x); });
+      if (t.length >= 4) return t;
+    }
+    return lin;
+  }
+  // 최대화면 차트 영역을 화면 크기(픽셀)에 맞춰 다시 잡는다. 기본은 800×460 비율
+  function size() {
+    if (big) {
+      var box = document.getElementById('mchart');
+      W = Math.max(600, box.clientWidth);
+      H = Math.max(460, window.innerHeight - box.getBoundingClientRect().top - 60);
+    } else { W = 800; H = 460; }
+    PH = Math.round((H - 50) * 0.6); DT = PT + PH + 28; DH = H - DT - 20;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  }
+  function draw() {
+    size();
+    if (!S.length) return;
+    var last = S[S.length - 1];
+    view = years ? S.filter(function (x) { return x.t >= last.t - years * 365.25 * 864e5; }) : S;
+    T0 = view[0].t; T1 = last.t;
+    var ps = view.map(function (x) { return x.p; }).concat([cur.target]);
+    var lo = Math.min.apply(null, ps) * 0.95, hi = Math.max.apply(null, ps) * 1.03;
+    var mn = Math.min(-0.2, Math.floor(Math.min.apply(null, view.map(function (x) { return x.dd; })) * 10) / 10);
+    X = function (t) { return L + (t - T0) / (T1 - T0 || 1) * (W - L - R); };
+    Y1 = function (v) { return logY ? PT + (Math.log(hi) - Math.log(v)) / (Math.log(hi) - Math.log(lo)) * PH : PT + (hi - v) / (hi - lo) * PH; };
+    Y2 = function (v) { return DT + v / mn * DH; };
+    var g = '', step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))), e = (hi - lo) / 4 / step;
+    step *= e >= 5 ? 5 : e >= 2 ? 2 : 1;
+    yTicks(lo, hi, step).forEach(function (v) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y1(v) + '" y2="' + Y1(v) + '" stroke="var(--gridline)"/><text x="' + (L - 6) + '" y="' + (Y1(v) + 4) + '" text-anchor="end">' + Math.round(v).toLocaleString('ko-KR') + '</text>'; });
+    var dstep = mn <= -0.6 ? 0.2 : 0.1;
+    for (var k = 0; k * -dstep >= mn - 1e-9; k++) { var dv = -dstep * k; g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y2(dv) + '" y2="' + Y2(dv) + '" stroke="var(--gridline)"/><text x="' + (L - 6) + '" y="' + (Y2(dv) + 4) + '" text-anchor="end">' + (k ? '−' + Math.round(dstep * k * 100) : 0) + '%</text>'; }
+    var y0 = new Date(T0).getFullYear(), y9 = new Date(T1).getFullYear(), every = Math.max(1, Math.ceil((y9 - y0) / 8));
+    for (var yy = y0 + 1; yy <= y9; yy++) { if ((yy - y0) % every) continue; var tt = new Date(yy, 0, 1).getTime(); g += '<text x="' + X(tt) + '" y="' + (H - 2) + '" text-anchor="middle">' + yy + '</text>'; }
+    var pp = view.map(function (x) { return X(x.t).toFixed(1) + ',' + Y1(x.p).toFixed(1); }).join(' ');
+    var dp = view.map(function (x) { return X(x.t).toFixed(1) + ',' + Y2(x.dd).toFixed(1); }).join(' ');
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y1(cur.target) + '" y2="' + Y1(cur.target) + '" stroke="var(--delta-good)" stroke-width="1.4" stroke-dasharray="6 4"/>';
+    g += '<text x="' + (W - R - 4) + '" y="' + (Y1(cur.target) - 5) + '" text-anchor="end" style="fill:var(--delta-good)">목표가 ' + won(cur.target) + '</text>';
+    g += '<polyline points="' + pp + '" fill="none" stroke="var(--text-primary)" stroke-width="1.5"/>';
+    g += '<polygon points="' + X(T0) + ',' + Y2(0) + ' ' + dp + ' ' + X(T1) + ',' + Y2(0) + '" fill="rgba(208,59,59,.16)"/>';
+    g += '<polyline points="' + dp + '" fill="none" stroke="var(--status-critical)" stroke-width="1.4"/>';
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y2(0) + '" y2="' + Y2(0) + '" stroke="var(--text-muted)"/>';
+    g += '<text x="' + (L + 6) + '" y="' + (DT - 6) + '" style="fill:var(--text-primary);font-weight:600">고점 대비 하락폭</text>';
+    g += '<line id="mcur" y1="' + PT + '" y2="' + (DT + DH) + '" stroke="var(--text-muted)" visibility="hidden"/>';
+    svg.innerHTML = g;
+  }
+  svg.addEventListener('pointermove', function (ev) {
+    if (!view.length) return;
+    var r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W, tt = T0 + (px - L) / (W - L - R) * (T1 - T0);
+    var lo = 0, hi = view.length - 1; while (lo < hi) { var m = (lo + hi) >> 1; if (view[m].t < tt) lo = m + 1; else hi = m; }
+    var s = view[lo], c = svg.querySelector('#mcur'), cx = X(s.t);
+    c.setAttribute('x1', cx); c.setAttribute('x2', cx); c.setAttribute('visibility', 'visible');
+    tip.hidden = false; tip.innerHTML = s.d + '<br>' + won(s.p) + ' · ' + pct(s.dd) + '<br>그때 고점 ' + won(s.pk);
+    var box = document.getElementById('mchart').getBoundingClientRect(), lx = cx / W * r.width;
+    tip.style.left = Math.max(4, Math.min(lx + 12, box.width - tip.offsetWidth - 4)) + 'px'; tip.style.top = '8px';
+  });
+  svg.addEventListener('pointerleave', function () { tip.hidden = true; var c = svg.querySelector('#mcur'); if (c) c.setAttribute('visibility', 'hidden'); });
+  document.getElementById('mseg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || b.id === 'mlog') return;
+    years = +b.dataset.y;
+    Array.prototype.forEach.call(this.children, function (x) { if (x.id !== 'mlog') x.className = x === b ? 'on' : ''; });
+    draw();
+  });
+  var mlog = document.getElementById('mlog');
+  mlog.className = logY ? 'on' : '';
+  mlog.addEventListener('click', function () {
+    logY = !logY; mlog.className = logY ? 'on' : '';
+    try { localStorage.setItem(LOGKEY, logY ? '1' : '0'); } catch (e) {}
+    draw();
+  });
+  function setBig(on) {
+    big = on;
+    document.querySelector('.mbox').classList.toggle('big', on); modal.classList.toggle('bigm', on);
+    var b = document.getElementById('mmax'); b.textContent = on ? '⤡' : '⤢'; b.title = on ? '원래 크기' : '최대화'; b.setAttribute('aria-label', b.title);
+    draw();
+  }
+  document.getElementById('mmax').addEventListener('click', function () { setBig(!big); });
+  window.addEventListener('resize', function () { if (!modal.hidden && big) draw(); });
+  function close() { modal.hidden = true; cur = null; tip.hidden = true; }
+  document.getElementById('mclose').addEventListener('click', close);
+  modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
+  document.querySelector('tbody').addEventListener('click', function (e) { var tr = e.target.closest('tr'); if (tr) open(tr); });
+})();
+</script>
+</body>
+</html>

@@ -30,6 +30,9 @@ const PORTFOLIO = { ticker: 'PORTFOLIO', name: '포트폴리오', desc: '보유�
 // 미국 테크 내재가치표 — 시총 상위 기술주의 내재가치·목표 매수가
 const USTECH = { ticker: 'USTECH', name: '미국 테크 표', desc: '내재가치·목표 매수가' };
 
+// 한국 내재가치표 — 삼성전자·SK하이닉스 + ROIC 해자 후보 (2026-12-08)
+const KRTECH = { ticker: 'KRTECH', name: '한국 표', desc: '삼전·닉스·해자 후보' };
+
 // 목표가 감시 12 — 드로다운 모니터에 목표 매수가 알림을 건 해자 3종 이상 12개 (2026-11-15)
 const TARGET12 = { ticker: 'TARGET12', name: '목표가 감시', desc: '모니터 알림 종목' };
 
@@ -234,6 +237,24 @@ export default function ReportTabs({ stocks }: { stocks: StockMeta[] }) {
               }`}
             >
               {USTECH.desc}
+            </span>
+          </button>
+
+          <button
+            onClick={() => select(KRTECH.ticker)}
+            className={`mb-0.5 block w-full rounded px-3 py-2.5 text-left transition-colors ${
+              active === KRTECH.ticker
+                ? 'bg-navy text-white'
+                : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
+            }`}
+          >
+            <span className="block text-[14px] font-bold">{KRTECH.name}</span>
+            <span
+              className={`block text-[11px] ${
+                active === KRTECH.ticker ? 'text-white/70' : 'text-muted'
+              }`}
+            >
+              {KRTECH.desc}
             </span>
           </button>
 
