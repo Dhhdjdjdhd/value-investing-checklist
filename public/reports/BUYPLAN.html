@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>360750 매수 계획 — 2027</title>
+<style>
+  /* 토큰은 SNP500.html과 같게 맞춘다 */
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface-1: #fcfcfb;
+    --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+    --gridline: #e1e0d9; --baseline: #c3c2b7; --border: rgba(11,11,11,0.10);
+    --series-1: #2a78d6; --status-good: #0ca30c; --status-critical: #d03b3b; --warn: #c27a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface-1: #1a1a19;
+      --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
+      --gridline: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
+      --series-1: #3987e5; --warn: #e0a030;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19;
+    --text-primary: #ffffff; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --gridline: #2c2c2a; --baseline: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --warn: #e0a030;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--page); color: var(--text-primary); font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; line-height: 1.6; padding: 32px 16px 64px; }
+  .bp-wrap { max-width: 880px; margin: 0 auto; }
+  .bp-kicker { font-size: 13px; color: var(--text-muted); letter-spacing: .04em; }
+  h1 { font-size: 26px; font-weight: 800; margin: 4px 0 2px; }
+  .bp-sub { color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+  .bp-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 22px 24px; margin-bottom: 20px; }
+  h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .bp-note { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+  .bp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; }
+  .bp-stat { border-top: 2px solid var(--gridline); padding-top: 10px; }
+  .bp-stat .k { font-size: 12.5px; color: var(--text-muted); }
+  .bp-stat .v { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 2px 0; }
+  .bp-stat .d { font-size: 13px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .bp-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--gridline); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th { color: var(--text-muted); font-weight: 600; font-size: 12.5px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.bp-l, th.bp-l { text-align: left; white-space: normal; }
+  tr.bp-total td { border-top: 2px solid var(--baseline); border-bottom: none; font-weight: 700; }
+  tr.bp-sep td { color: var(--text-muted); font-size: 12px; font-weight: 700; border-bottom: none; padding-top: 14px; }
+  .bp-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11.5px; font-weight: 700; background: var(--gridline); color: var(--text-secondary); }
+  .bp-pill.bp-go { background: var(--status-critical); color: #fff; }
+  .bp-pill.bp-done { background: var(--status-good); color: #fff; }
+  .bp-pill.bp-hit { background: var(--warn); color: #fff; }
+  .down { color: var(--series-1); }
+  .bp-check { width: 16px; height: 16px; cursor: pointer; vertical-align: middle; }
+  ol.bp-rules { padding-left: 20px; font-size: 13.5px; color: var(--text-secondary); }
+  ol.bp-rules li { margin: 4px 0; }
+  ol.bp-rules b { color: var(--text-primary); }
+  @media (max-width: 640px) {
+    body { padding: 16px 10px 40px; }
+    .bp-card { padding: 16px; }
+    .bp-stats { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .bp-stat .v { font-size: 18px; }
+    th, td { padding: 7px 8px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="bp-wrap">
+
+<div class="bp-kicker">남은 실탄 진입 계획 · 2026-12-11 작성</div>
+<h1>360750 매수 계획</h1>
+<div class="bp-sub">지금 2,000만 + 2월 1억 7,000만 + 2027년 매월 600만 — 전액 360750 (국채는 보류)</div>
+
+<section class="bp-card">
+  <div class="bp-stats">
+    <div class="bp-stat">
+      <div class="k">현재가</div>
+      <div class="v" id="bpPrice">—</div>
+      <div class="d" id="bpPriceSub">시세 불러오는 중…</div>
+    </div>
+    <div class="bp-stat">
+      <div class="k">고점 대비</div>
+      <div class="v down" id="bpDd">—</div>
+      <div class="d">고점 28,875원 (2026-07-02 종가)</div>
+    </div>
+    <div class="bp-stat">
+      <div class="k">지금 살 회차</div>
+      <div class="v" id="bpDue">—</div>
+      <div class="d" id="bpDueSub">—</div>
+    </div>
+  </div>
+</section>
+
+<section class="bp-card">
+  <h2>회차별 일정</h2>
+  <div class="bp-note">날짜가 되면 가격과 상관없이 산다. 가격 기준에 먼저 닿으면 앞당긴다. '완료' 체크는 이 기기 브라우저에만 저장된다.</div>
+  <div class="bp-scroll">
+    <table>
+      <thead><tr><th>회차</th><th>금액</th><th class="bp-l">언제 사나</th><th>상태</th><th>완료</th></tr></thead>
+      <tbody id="bpBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bp-card">
+  <h2>앞당김 가격선 <span class="bp-note">(2월 자금 2~5차)</span></h2>
+  <div class="bp-note">각 가격선에 처음 닿을 때마다 2월 자금의 다음 회차를 바로 산다. 2월 입금 전에 닿았으면 입금일에 그만큼 함께 산다. 기준: 2026-12-11 이후 일별 종가 최저값.</div>
+  <div class="bp-scroll">
+    <table>
+      <thead><tr><th>가격선</th><th>고점 대비</th><th>지금과 거리</th><th>상태</th></tr></thead>
+      <tbody id="bpLines"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="bp-card">
+  <h2>지킬 규칙</h2>
+  <ol class="bp-rules">
+    <li><b>날짜가 되면 산다.</b> "더 빠질 것 같아서" 미루지 않는다 — 11-26 연구(원화 S&P 2004~)에서 미루는 쪽은 평균적으로 손해였다.</li>
+    <li><b>월 600만은 들어온 날 산다.</b> 앞당기거나 미루지 않는다. 매월 적립 자체가 이미 분할 매수다.</li>
+    <li><b>6월 15일에는 2월 자금이 모두 들어가 있어야 한다.</b></li>
+    <li>개인 자금이면 <b>연금저축·IRP(연 1,800만)·ISA(연 2,000만)</b>를 먼저 채운다. IRP는 위험자산 70% 한도 — IRP만 70/30.</li>
+    <li>환율이 1,500원을 넘으면 기존 환헤지 규칙을 따로 적용한다 (작성일 1,328원 — 해당 없음).</li>
+    <li>다 넣은 뒤에는 매년 1월에 비율만 점검한다.</li>
+  </ol>
+  <div class="bp-note" style="margin-top:10px">근거: 12-11 뉴스 — 연준 12월 인상(4.0~4.25%), 2027년 2회 추가 인상 전망, 증권사 공통 "상반기 원화 강세"(1,200원대 가능). 그래서 2월 자금을 3회 → 5회(6월까지)로 늘렸다. 대가: 연구상 일시 매수 대비 3년 평균 약 2~3% 손해(보험료).</div>
+</section>
+
+</div>
+
+<script>
+var PEAK = 28875;
+var PLAN_START = '2026-12-11';
+
+// 가격선 — 처음 닿을 때마다 2월 자금 다음 회차를 앞당긴다
+var LINES = [
+  { pct: -0.25, price: 21650, use: '지금 자금 2차(1,000만)' },
+  { pct: -0.30, price: 20210, use: '2월 자금 다음 회차' },
+  { pct: -0.35, price: 18770, use: '2월 자금 다음 회차' },
+  { pct: -0.40, price: 17330, use: '2월 자금 다음 회차' },
+];
+
+// 회차 — date: 이 날짜가 되면 산다(YYYY-MM-DD). line: 앞당김 가격선. grp: 표 구분
+var PLAN = [
+  { id: 'n1', grp: '지금 있는 2,000만', name: '1차', amt: 1000, when: '바로 (12월)', date: '2026-12-11' },
+  { id: 'n2', grp: '지금 있는 2,000만', name: '2차', amt: 1000, when: '21,650원(−25%) 또는 1월 15일, 먼저 오는 때', date: '2027-01-15', line: 21650 },
+  { id: 'f1', grp: '2월 자금 1억 7,000만', name: '1차', amt: 3400, when: '2월 입금일', date: '2027-02-01' },
+  { id: 'f2', grp: '2월 자금 1억 7,000만', name: '2차', amt: 3400, when: '3월 15일 (가격선에 닿으면 앞당김)', date: '2027-03-15', pull: 1 },
+  { id: 'f3', grp: '2월 자금 1억 7,000만', name: '3차', amt: 3400, when: '4월 15일 (가격선에 닿으면 앞당김)', date: '2027-04-15', pull: 2 },
+  { id: 'f4', grp: '2월 자금 1억 7,000만', name: '4차', amt: 3400, when: '5월 15일 (가격선에 닿으면 앞당김)', date: '2027-05-15', pull: 3 },
+  { id: 'f5', grp: '2월 자금 1억 7,000만', name: '5차', amt: 3400, when: '6월 15일 (늦어도 이날)', date: '2027-06-15' },
+];
+for (var m = 1; m <= 12; m++) {
+  PLAN.push({ id: 'm' + m, grp: '2027 매월 적립 (총 7,200만)', name: m + '월', amt: 600, when: m + '월 입금일 (바로)', date: '2027-' + String(m).padStart(2, '0') + '-01' });
+}
+
+var DONE_KEY = 'bp360.done';
+function loadDone() { try { return JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) { return {}; } }
+function saveDone(d) { try { localStorage.setItem(DONE_KEY, JSON.stringify(d)); } catch (e) {} }
+
+// 로컬 날짜 YYYY-MM-DD (toISOString은 UTC라 쓰지 않는다)
+function today() {
+  var x = new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+function man(n) { return n.toLocaleString('ko-KR') + '만'; }
+
+var price = null;   // 현재가
+var minClose = null; // 계획 시작 후 최저 종가
+
+function hitCount() {
+  // 2월 자금 앞당김용 가격선(−30% 이하) 중 닿은 개수
+  var low = Math.min(minClose || Infinity, price || Infinity);
+  return LINES.filter(function (l) { return l.pct <= -0.30 && low <= l.price; }).length;
+}
+
+function render() {
+  var t = today(), done = loadDone();
+  var low = Math.min(minClose || Infinity, price || Infinity);
+  var hits = hitCount();
+  var body = document.getElementById('bpBody');
+  body.textContent = '';
+  var grp = '', due = [];
+  PLAN.forEach(function (p) {
+    if (p.grp !== grp) {
+      grp = p.grp;
+      var s = document.createElement('tr');
+      s.className = 'bp-sep';
+      s.innerHTML = '<td colspan="5">' + grp + '</td>';
+      body.appendChild(s);
+    }
+    var st, cls;
+    var byDate = t >= p.date;
+    var byLine = (p.line && low <= p.line) || (p.pull && hits >= p.pull && t >= '2027-02-01');
+    if (done[p.id]) { st = '완료'; cls = 'bp-done'; }
+    else if (byDate || byLine) { st = byLine && !byDate ? '가격선 도달 — 매수' : '매수할 때'; cls = 'bp-go'; due.push(p); }
+    else if (p.pull && hits >= p.pull) { st = '입금일에 앞당김'; cls = 'bp-hit'; }
+    else { st = '대기'; cls = ''; }
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + p.name + '</td><td>' + man(p.amt) + '</td><td class="bp-l">' + p.when + '</td>' +
+      '<td><span class="bp-pill ' + cls + '">' + st + '</span></td>' +
+      '<td><input type="checkbox" class="bp-check" ' + (done[p.id] ? 'checked' : '') + ' aria-label="' + p.grp + ' ' + p.name + ' 완료"></td>';
+    tr.querySelector('input').addEventListener('change', function (ev) {
+      var d = loadDone();
+      if (ev.target.checked) d[p.id] = today(); else delete d[p.id];
+      saveDone(d);
+      render();
+    });
+    body.appendChild(tr);
+  });
+  var tot = document.createElement('tr');
+  tot.className = 'bp-total';
+  var sum = PLAN.reduce(function (s, p) { return s + p.amt; }, 0);
+  var left = PLAN.reduce(function (s, p) { return s + (done[p.id] ? 0 : p.amt); }, 0);
+  tot.innerHTML = '<td>합계</td><td>' + man(sum) + '</td><td class="bp-l">남은 금액 ' + man(left) + '</td><td></td><td></td>';
+  body.appendChild(tot);
+
+  var dEl = document.getElementById('bpDue'), dsEl = document.getElementById('bpDueSub');
+  if (due.length) {
+    dEl.textContent = man(due.reduce(function (s, p) { return s + p.amt; }, 0));
+    dsEl.textContent = due.map(function (p) { return (p.grp.indexOf('2월') === 0 ? '2월 자금 ' : p.grp.indexOf('지금') === 0 ? '지금 자금 ' : '') + p.name; }).join(', ');
+  } else {
+    var next = PLAN.filter(function (p) { return !done[p.id]; })[0];
+    dEl.textContent = '없음';
+    dsEl.textContent = next ? '다음: ' + next.name + ' · ' + next.date : '계획 완료';
+  }
+
+  var lb = document.getElementById('bpLines');
+  lb.textContent = '';
+  LINES.forEach(function (l) {
+    var hit = low <= l.price;
+    var gap = price ? (l.price / price - 1) : null;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + won(l.price) + ' <span class="bp-note">· ' + l.use + '</span></td><td>' + Math.round(l.pct * 100) + '%</td>' +
+      '<td>' + (gap === null ? '—' : (gap * 100).toFixed(1) + '%') + '</td>' +
+      '<td><span class="bp-pill ' + (hit ? 'bp-hit' : '') + '">' + (hit ? '닿음' : '아직') + '</span></td>';
+    lb.appendChild(tr);
+  });
+}
+
+function loadQuote() {
+  fetch('/api/quote/360750.KS', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (q) {
+      if (!q || q.error) return;
+      price = q.price;
+      document.getElementById('bpPrice').textContent = won(price);
+      document.getElementById('bpPriceSub').textContent = (q.change >= 0 ? '+' : '') + Math.round(q.change).toLocaleString('ko-KR') + '원 (' + (q.change >= 0 ? '+' : '') + q.changePct.toFixed(2) + '%)';
+      document.getElementById('bpDd').textContent = ((price / PEAK - 1) * 100).toFixed(1) + '%';
+      render();
+    })
+    .catch(function () { document.getElementById('bpPriceSub').textContent = '시세를 불러오지 못했습니다'; });
+}
+
+function loadHistory() {
+  fetch('/api/history/360750.KS?range=6mo', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (d) {
+      if (!d || !d.c) return;
+      var lo = null;
+      for (var i = 0; i < d.t.length; i++) {
+        var x = new Date(d.t[i] * 1000);
+        var ds = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+        if (ds >= PLAN_START && (lo === null || d.c[i] < lo)) lo = d.c[i];
+      }
+      minClose = lo;
+      render();
+    })
+    .catch(function () {});
+}
+
+render();
+loadQuote();
+loadHistory();
+setInterval(loadQuote, 5 * 60 * 1000);
+</script>
+</body>
+</html>

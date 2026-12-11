@@ -45,6 +45,9 @@ const ESF = { ticker: 'ESF', name: 'S&P 선물', desc: '24시간 S&P · 트레�
 // 360750 고점 대비 하락폭 차트 + 분할 매수 가격선 (2026-11-29)
 const DD360 = { ticker: 'DD360', name: '360750 하락폭', desc: '고점 대비 · 매수 가격선' };
 
+// 360750 남은 실탄 매수 계획 — 회차·날짜·앞당김 가격선 (2026-12-11)
+const BUYPLAN = { ticker: 'BUYPLAN', name: '매수 계획', desc: '360750 · 2027 진입 일정' };
+
 // 데스크톱 사이드바 숨김 상태 저장 키 — 새로고침 후에도 유지
 const SIDEBAR_KEY = 'vic-sidebar-hidden';
 
@@ -181,6 +184,24 @@ export default function ReportTabs({ stocks }: { stocks: StockMeta[] }) {
               }`}
             >
               {DD360.desc}
+            </span>
+          </button>
+
+          <button
+            onClick={() => select(BUYPLAN.ticker)}
+            className={`mb-0.5 block w-full rounded px-3 py-2.5 text-left transition-colors ${
+              active === BUYPLAN.ticker
+                ? 'bg-navy text-white'
+                : 'text-ink-2 hover:bg-paper-2 hover:text-navy'
+            }`}
+          >
+            <span className="block text-[14px] font-bold">{BUYPLAN.name}</span>
+            <span
+              className={`block text-[11px] ${
+                active === BUYPLAN.ticker ? 'text-white/70' : 'text-muted'
+              }`}
+            >
+              {BUYPLAN.desc}
             </span>
           </button>
 
