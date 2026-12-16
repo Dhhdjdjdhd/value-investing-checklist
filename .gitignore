@@ -56,3 +56,11 @@ Thumbs.db
 사이먼스식 백테스트/data/*.pkl
 # 재배포 권한 없는 논문 PDF
 짐 사이먼스 자료/sources/arxiv_*.pdf
+
+# DataSphereSolution AI Management — 코드만 커밋
+# (화면 브라우저 저장소·세션 이름/폴더/순서·내 프로젝트 경로·개인 설정은 제외)
+02.DataSphereSolution AI Management/.webview/
+02.DataSphereSolution AI Management/.edge-profile/
+02.DataSphereSolution AI Management/session_*.json
+02.DataSphereSolution AI Management/projects.json
+02.DataSphereSolution AI Management/app_settings.json
