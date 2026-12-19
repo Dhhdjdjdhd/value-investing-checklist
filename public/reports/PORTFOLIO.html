@@ -100,7 +100,16 @@
   .modal-ov[hidden] { display: none; }
   .modal { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 24px; width: 100%; max-width: 460px; box-shadow: 0 12px 40px rgba(0,0,0,.3); max-height: 88vh; overflow: auto; }
   .modal.wide { max-width: 560px; }
+  .modal.chart { max-width: 860px; }
+  .modal.chart.full { max-width: none; height: 100%; max-height: none; }
   .modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  /* S&P500 비교 차트 — 선 색은 이익/손실 색(빨강·파랑)과 겹치지 않게 고른다 */
+  .cmp-box { position: relative; }
+  .cmp-svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+  .cmp-svg text { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .cmp-tip { position: absolute; top: 8px; pointer-events: none; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; line-height: 1.55; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cmp-msg { padding: 60px 0; text-align: center; color: var(--text-muted); font-size: 13.5px; }
+  .cmp-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
   .modal input { width: 100%; border: 1px solid var(--border); background: var(--page); color: var(--text-primary); border-radius: 8px; padding: 7px 10px; font-size: 14px; font-family: inherit; font-variant-numeric: tabular-nums; }
   .modal input:focus { outline: 2px solid var(--series-1); border-color: transparent; }
   .modal .err { color: var(--status-critical); font-size: 12.5px; min-height: 18px; margin: 8px 0; }
@@ -127,6 +136,7 @@
     .stats { grid-template-columns: 1fr 1fr; gap: 12px; }
     .stat .v { font-size: 20px; }
     #holdTable { min-width: 820px; }
+    .cmp-box { min-width: 560px; }
     .edit-grid { grid-template-columns: 1fr 70px 100px; }
   }
 </style>
@@ -139,6 +149,7 @@
   <h1>보유 현황</h1>
   <div class="sub" id="asof">시세 불러오는 중…</div>
   <button class="btn pf-fxbtn" id="btnFx" aria-pressed="false">현재 환율 적용</button>
+  <button class="btn pf-fxbtn" id="btnCmp">S&amp;P500 수익률 비교</button>
 </header>
 
 <div id="err"></div>
@@ -221,6 +232,27 @@
     <div class="kv" id="rKv"></div>
     <div class="chart-sub" style="margin-bottom:4px">진입 근거</div>
     <div class="reason" id="rReason"></div>
+  </div>
+</div>
+
+<!-- S&P500 수익률 비교 모달 -->
+<div class="modal-ov" id="cmpModal" hidden>
+  <div class="modal chart" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="card-head"><h3 id="cTitle">수익률 비교 — 포트폴리오 vs S&amp;P500</h3>
+      <div style="display:flex;gap:8px;flex:none"><button class="btn" id="btnCmpFull" aria-pressed="false">전체 화면</button><button class="btn" id="btnCmpClose">닫기</button></div></div>
+    <div class="chart-sub" id="cmpSub">진입가 기준 누적 수익률 · 달러 기준(환율 변동 제외)</div>
+    <div class="stats" id="cmpStats" style="margin-bottom:14px"></div>
+    <div class="cmp-msg" id="cmpMsg">불러오는 중…</div>
+    <div class="table-scroll">
+      <div class="cmp-box" id="cmpBox" hidden>
+        <svg class="cmp-svg" id="cmpSvg" viewBox="0 0 760 340" role="img" aria-label="포트폴리오와 S&amp;P500의 누적 수익률 비교 선 그래프"></svg>
+        <div class="cmp-tip" id="cmpTip" hidden></div>
+      </div>
+    </div>
+    <div class="foot">
+      ※ 포트폴리오 = 지금 보유한 종목·수량을 그대로 들고 있었다고 보고 매일 종가로 평가한 금액 ÷ 매입금액. 현금과 배당은 넣지 않았고, S&amp;P500도 배당 제외 지수(^GSPC)입니다.<br>
+      ※ 둘 다 달러 기준이라 <b>현재 환율 적용</b>과 무관합니다. 분기 교체로 새로 들어온 종목은 편입 전 구간을 0%로 둡니다.
+    </div>
   </div>
 </div>
 
@@ -900,9 +932,166 @@ el('btnReset').addEventListener('click', function () {
   render();
 });
 
+// ── S&P500 수익률 비교 모달 ─────────────────────────────
+// 진입가(start.priceDate 종가)를 0%로 놓고 포트폴리오와 ^GSPC의 누적 수익률을 같은 날짜축에 그린다.
+// 달러 기준 고정 — 환율을 섞으면 지수와의 비교가 주가 차이인지 환율 차이인지 알 수 없게 된다.
+var cmpModal = el('cmpModal');
+var cmpCache = null;   // { key, at, s } — 5분 안에 다시 열면 재사용
+var CMP_PF = 'var(--text-primary)', CMP_SP = 'var(--status-warn)';
+var cmpFull = false, cmpShown = null;   // 전체 화면 여부 / 지금 그려진 데이터(크기가 바뀌면 다시 그린다)
+
+function dayOf(t) { return new Date(t * 1000).toISOString().slice(0, 10); }   // 미국 거래일 (장 시작 시각이라 UTC 날짜와 같다)
+function histRange() {
+  var days = (Date.now() - new Date(DATA.start.priceDate).getTime()) / 864e5;
+  return days < 75 ? '3mo' : days < 165 ? '6mo' : days < 345 ? '1y' : 'all';
+}
+function fetchHist(code, range) {
+  return fetch('/api/history/' + encodeURIComponent(code) + '?range=' + range)
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(code + ' ' + r.status)); })
+    .then(function (j) { if (!j || !j.t || !j.t.length) throw new Error(code + ' 데이터 없음'); return j; });
+}
+
+function loadCmp() {
+  var held = DATA.holdings.filter(function (h) { return h.shares > 0; });
+  var key = JSON.stringify(held.map(function (h) { return [h.code, h.shares, h.avgPrice]; }));
+  if (cmpCache && cmpCache.key === key && Date.now() - cmpCache.at < 300000) return Promise.resolve(cmpCache.s);
+  if (!held.length) return Promise.reject(new Error('보유 종목이 없습니다'));
+
+  var range = histRange(), start = DATA.start.priceDate, fx0 = DATA.start.fx;
+  return Promise.all([fetchHist('^GSPC', range)].concat(held.map(function (h) { return fetchHist(h.code, range); })))
+    .then(function (res) {
+      var days = [], sp = [];
+      res[0].t.forEach(function (t, i) { var d = dayOf(t); if (d >= start) { days.push(d); sp.push(res[0].c[i]); } });
+      if (days.length < 2) throw new Error('비교할 거래일이 아직 부족합니다');
+
+      var cost = 0, val = days.map(function () { return 0; });
+      held.forEach(function (h, k) {
+        var j = res[k + 1], close = {}, buy = h.shares * h.avgPrice / fx0;   // 달러 매입금액
+        var div = j.currency === 'KRW' ? fx0 : 1;
+        j.t.forEach(function (t, i) { close[dayOf(t)] = j.c[i] / div; });
+        var late = h.entryDate > DATA.start.date, last = null;
+        cost += buy;
+        days.forEach(function (d, i) {
+          if (close[d] != null) last = close[d];
+          // 편입 전(분기 교체 종목) 또는 시세가 아직 없는 날은 매입금액 그대로 = 0% 기여
+          val[i] += (late && d < h.entryDate) || last == null ? buy : h.shares * last;
+        });
+      });
+
+      var s = {
+        days: days,
+        pf: val.map(function (v) { return (v / cost - 1) * 100; }),
+        sx: sp.map(function (p) { return (p / sp[0] - 1) * 100; })
+      };
+      cmpCache = { key: key, at: Date.now(), s: s };
+      return s;
+    });
+}
+
+function drawCmp(s) {
+  var L = 48, R = 16, T = 14, B = 28, n = s.days.length, last = n - 1;
+  var svg = el('cmpSvg'), tip = el('cmpTip'), box = el('cmpBox'), modal = cmpModal.firstElementChild;
+  cmpShown = s;
+
+  // 요약 타일을 먼저 채워야 그 아래 차트가 쓸 수 있는 높이를 잴 수 있다
+  function diffTxt(i) { var d = s.pf[i] - s.sx[i]; return '<span class="' + cls(d) + '">' + sgn(d) + d.toFixed(2) + '%p</span>'; }
+  var p = s.pf[last], x = s.sx[last];
+  el('cmpStats').innerHTML =
+    tile('<i class="cmp-key" style="background:' + CMP_PF + '"></i>포트폴리오', pct(p), '매입금액 대비 · 현금 제외', cls(p)) +
+    tile('<i class="cmp-key" style="background:' + CMP_SP + '"></i>S&amp;P500', pct(x), '^GSPC · 달러 · 배당 제외', cls(x)) +
+    tile('차이', diffTxt(last), '포트폴리오 − S&amp;P500');
+  el('cmpSub').textContent = s.days[0] + ' 종가(진입가) = 0% · ' + s.days[last] + '까지 ' + last + '거래일 · 달러 기준(환율 변동 제외)';
+
+  // 그릴 크기 = 실제 픽셀 → 글자가 어느 화면에서나 같은 크기. 전체 화면이면 남는 높이를 다 쓴다
+  var W = Math.max(320, box.clientWidth), H = Math.round(Math.max(240, Math.min(W * 0.45, 360)));
+  if (cmpFull) {
+    var foot = modal.querySelector('.foot');
+    H = Math.max(H, Math.floor(modal.getBoundingClientRect().bottom - 24 - foot.offsetHeight - 12 - box.getBoundingClientRect().top));
+  }
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  var all = s.pf.concat(s.sx, [0]);
+  var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  var step = [0.5, 1, 2, 5, 10, 20, 50, 100].filter(function (x) { return (hi - lo) / x <= 6; })[0] || 200;
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  if (hi === lo) hi = lo + step;
+  function X(i) { return L + i / last * (W - L - R); }
+  function Y(v) { return T + (hi - v) / (hi - lo) * (H - T - B); }
+  function md(d) { return d.slice(5).replace('-', '/'); }
+  function pts(a) { return a.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' '); }
+
+  var g = '';
+  for (var k = 0; lo + k * step <= hi + 1e-9; k++) {
+    var v = lo + k * step, zero = Math.abs(v) < 1e-9;
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--' + (zero ? 'baseline' : 'gridline') + ')"' + (zero ? ' stroke-width="1.5"' : '') + '/>' +
+      '<text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toFixed(step < 1 ? 1 : 0) + '%</text>';
+  }
+  var seen = {};
+  for (var q = 0; q <= 5; q++) {
+    var xi = Math.round(q * last / 5);
+    if (seen[xi]) continue;
+    seen[xi] = 1;
+    g += '<text x="' + X(xi) + '" y="' + (H - 8) + '" text-anchor="' + (xi === 0 ? 'start' : (xi === last ? 'end' : 'middle')) + '">' + md(s.days[xi]) + '</text>';
+  }
+  g += '<polyline points="' + pts(s.sx) + '" fill="none" stroke="' + CMP_SP + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<polyline points="' + pts(s.pf) + '" fill="none" stroke="' + CMP_PF + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+    '<circle cx="' + X(last) + '" cy="' + Y(s.sx[last]) + '" r="4" fill="' + CMP_SP + '" stroke="var(--surface-1)" stroke-width="2"/>' +
+    '<circle cx="' + X(last) + '" cy="' + Y(s.pf[last]) + '" r="4" fill="' + CMP_PF + '" stroke="var(--surface-1)" stroke-width="2"/>' +
+    '<line id="cmpCur" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--text-muted)" stroke-width="1" visibility="hidden"/>' +
+    '<circle id="cmpDotS" r="4" fill="' + CMP_SP + '" visibility="hidden"/><circle id="cmpDotP" r="4" fill="' + CMP_PF + '" visibility="hidden"/>';
+  svg.innerHTML = g;
+
+  svg.onpointermove = function (ev) {
+    var r = svg.getBoundingClientRect();
+    var i = Math.max(0, Math.min(last, Math.round(((ev.clientX - r.left) / r.width * W - L) / (W - L - R) * last)));
+    var cur = svg.querySelector('#cmpCur'), dp = svg.querySelector('#cmpDotP'), ds = svg.querySelector('#cmpDotS');
+    cur.setAttribute('x1', X(i)); cur.setAttribute('x2', X(i)); cur.setAttribute('visibility', 'visible');
+    dp.setAttribute('cx', X(i)); dp.setAttribute('cy', Y(s.pf[i])); dp.setAttribute('visibility', 'visible');
+    ds.setAttribute('cx', X(i)); ds.setAttribute('cy', Y(s.sx[i])); ds.setAttribute('visibility', 'visible');
+    tip.hidden = false;
+    tip.innerHTML = '<b>' + s.days[i] + '</b><br>포트폴리오 ' + pct(s.pf[i]) + '<br>S&amp;P500 ' + pct(s.sx[i]) + '<br>차이 ' + diffTxt(i);
+    var px = X(i) / W * r.width;
+    tip.style.left = (px + 12 + tip.offsetWidth > r.width ? px - 12 - tip.offsetWidth : px + 12) + 'px';
+  };
+  svg.onpointerleave = function () {
+    tip.hidden = true;
+    ['#cmpCur', '#cmpDotP', '#cmpDotS'].forEach(function (id) { svg.querySelector(id).setAttribute('visibility', 'hidden'); });
+  };
+}
+
+el('btnCmp').addEventListener('click', function () {
+  var msg = el('cmpMsg'), box = el('cmpBox');
+  cmpModal.hidden = false;
+  if (!cmpCache) { box.hidden = true; el('cmpStats').innerHTML = ''; msg.hidden = false; msg.textContent = '불러오는 중…'; }
+  loadCmp().then(function (s) {
+    msg.hidden = true; box.hidden = false;
+    drawCmp(s);
+  }).catch(function (e) {
+    box.hidden = true; el('cmpStats').innerHTML = ''; msg.hidden = false;
+    msg.textContent = '비교 데이터를 불러오지 못했습니다 (' + (e && e.message ? e.message : e) + '). 잠시 후 다시 열어 주세요.';
+  });
+});
+function closeCmp() { cmpModal.hidden = true; }
+// 전체 화면 — 팝업을 창 가득 키우고 차트를 그 크기에 맞춰 다시 그린다
+el('btnCmpFull').addEventListener('click', function () {
+  var modal = cmpModal.firstElementChild;
+  cmpFull = !cmpFull;
+  modal.classList.toggle('full', cmpFull);
+  modal.scrollTop = 0;
+  this.setAttribute('aria-pressed', cmpFull);
+  this.textContent = cmpFull ? '원래 크기' : '전체 화면';
+  if (cmpShown && !el('cmpBox').hidden) drawCmp(cmpShown);
+});
+window.addEventListener('resize', function () {
+  if (!cmpModal.hidden && cmpShown && !el('cmpBox').hidden) drawCmp(cmpShown);
+});
+el('btnCmpClose').addEventListener('click', closeCmp);
+cmpModal.addEventListener('click', function (e) { if (e.target === cmpModal) closeCmp(); });
+
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'Escape') return;
-  if (!editModal.hidden) closeEdit();
+  if (!cmpModal.hidden) closeCmp();
+  else if (!editModal.hidden) closeEdit();
   else if (!reasonModal.hidden) closeReason();
 });
 
