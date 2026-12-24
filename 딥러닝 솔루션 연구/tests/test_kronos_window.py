@@ -86,3 +86,19 @@ def test_signal_grid_matches_engine():
     test = pd.DatetimeIndex(sorted({d for w in make_windows(cal) for d in w.test_dates}))
     assert kr.STEP == HOLD
     np.testing.assert_array_equal(g, test[0::HOLD])
+
+
+def test_signal_grid_equals_rebalance_dates_and_is_continuous_at_window_edges():
+    """kronos_runner.signal_grid == splits.rebalance_dates, 그리고 창 경계에서도 간격이 늘 5거래일(다시 세지 않음)."""
+    from dlsol.splits import make_windows, rebalance_dates
+    cal = pd.bdate_range("2000-01-03", "2026-12-18")
+    g = kr.signal_grid(cal)
+    assert g.equals(rebalance_dates(cal))
+    pos = cal.get_indexer(g)
+    assert (pos >= 0).all() and (np.diff(pos) == 5).all()
+    wins = make_windows(cal)
+    assert g[0] == wins[0].test_dates[0] and g[-1] > wins[-1].test_dates[-1] - pd.Timedelta(days=10)
+    edges = [w.test_dates[0] for w in wins[1:]]
+    assert any(e not in g for e in edges)          # 경계에서 0부터 다시 세면 모든 경계가 격자에 들어감 → 이 경우를 가른다
+    clean = g[g >= pd.Timestamp(kr.CLEAN_START)]
+    assert clean[0] - pd.Timestamp(kr.CLEAN_START) < pd.Timedelta(days=8)   # 깨끗한 구간 첫 신호일이 7월 첫 주

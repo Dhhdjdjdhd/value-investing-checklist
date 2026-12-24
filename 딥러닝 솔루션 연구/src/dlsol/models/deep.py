@@ -2,7 +2,7 @@
 
 입력: SeqStore 의 원시 60일 × 6채널 창. 목표: y5_rank 에 대한 MSE.
 공통 학습(설계서 고정값): AdamW, 학습률 1e-3, 배치 1024, 최대 20에폭, 검증 IC 로 조기 종료(인내 3),
-씨앗 고정, torch.set_num_threads(2). 설계서에 없는 것: weight_decay 는 torch 기본값(0.01),
+씨앗 고정, torch.set_num_threads(8)(공통지침 4항, 2026-12-20 인계 후. 원 PC 2). 설계서에 없는 것: weight_decay 는 torch 기본값(0.01),
 기울기 자르기 1.0(3차 lab_seq 와 같음).
 
 GRU     : qlib `_refs/qlib/qlib/contrib/model/pytorch_gru.py` GRUModel 과 같은 구조
@@ -28,7 +28,7 @@ from torch import nn
 
 from ..metrics import mean_ic
 
-torch.set_num_threads(2)
+torch.set_num_threads(8)   # 공통지침 4항(인계 후 8, 원 PC 2)
 
 LR = 1e-3
 BATCH = 1024

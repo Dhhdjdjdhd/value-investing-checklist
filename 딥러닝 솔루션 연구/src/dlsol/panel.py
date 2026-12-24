@@ -3,6 +3,8 @@
     py -3.12 src/dlsol/panel.py select   # 기존 CSV에서 처음 8년 거래대금으로 U1 후보 선정 -> data/u1_selection.csv
     py -3.12 src/dlsol/panel.py fetch    # 선정 종목 + ETF를 Yahoo에서 새로 받음 -> data/raw/<티커>.csv
     py -3.12 src/dlsol/panel.py build    # data/panel_u1.parquet, data/panel_u2.parquet, data/panel_quality.json
+    py -3.12 src/dlsol/panel.py fetch u3 # 연구 22 U3 ETF 37개 -> data/raw/<티커>.csv (실패 기록은 data/raw/_failures_u3.json)
+    py -3.12 src/dlsol/panel.py build u3 # data/panel_u3.parquet, data/panel_quality_u3.json (U1·U2 파일은 건드리지 않음)
 
 - 선정에는 SEL_START~SEL_END(처음 8년) 구간의 종가×거래량 중앙값만 쓴다.
 - 수집 방식은 `차트 아록리즘 분석/src/data_fetch.py`(Yahoo chart API v8)를 옮긴 것이다.
@@ -40,6 +42,15 @@ ETF_CTRY = ["EWJ", "EWG", "EWU", "EWZ", "EWY", "EWC", "EWA", "EWH", "EWT", "EWW"
 ETF_OTHR = ["TLT", "IEF", "LQD", "GLD", "VNQ"]
 ETF_BRD = ["EFA", "EEM", "IWM", "QQQ"]
 U2 = ETF_SECT + ETF_CTRY + ETF_OTHR + ETF_BRD + ["SPY"]
+
+# U3: 연구 22(22_ETF재시험_설계서.md §2)의 처음 보는 ETF 37개. 기준 지수 SPY는 U2 것을 쓰므로 넣지 않는다.
+U3_GROUPS = {
+    "국가": ["EWI", "EWP", "EWQ", "EWL", "EWD", "EWN", "EWK", "EWO", "EWM", "EZA", "ILF", "EPP", "EZU"],
+    "업종": ["IBB", "IYT", "IYZ", "SMH", "XHB", "XRT", "KBE", "KRE", "XME", "XBI", "ITB", "IGV"],
+    "규모스타일": ["MDY", "IJR", "IWF", "IWD", "IWN", "IWO"],
+    "자산군": ["SHY", "TIP", "AGG", "SLV", "DBC", "USO"],
+}
+U3 = [t for g in U3_GROUPS.values() for t in g]
 
 URL = ("https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
        "?period1=0&period2=9999999999&interval=1d&events=div,split")
@@ -132,7 +143,7 @@ def parse_chart(payload: dict):
     return df, sorted(splits)
 
 
-def fetch(tickers: list[str], force: bool = False) -> dict:
+def fetch(tickers: list[str], force: bool = False, fail_name: str = "_failures.json") -> dict:
     RAW.mkdir(parents=True, exist_ok=True)
     fail = {}
     sp_path = RAW / "_splits.csv"
@@ -151,7 +162,7 @@ def fetch(tickers: list[str], force: bool = False) -> dict:
             print(f"[{i}/{len(tickers)}] {t}: 실패 {fail[t]}", flush=True)
         time.sleep(random.uniform(1.0, 2.0))
     pd.DataFrame(sp_rows, columns=["ticker", "date", "numerator", "denominator"]).to_csv(sp_path, index=False)
-    (RAW / "_failures.json").write_text(json.dumps(fail, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RAW / fail_name).write_text(json.dumps(fail, ensure_ascii=False, indent=1), encoding="utf-8")
     return fail
 
 
@@ -197,12 +208,14 @@ def load_adjusted(ticker: str, cal: pd.DatetimeIndex | None, q: dict) -> pd.Data
     return out
 
 
-def build():
+def build(universes=("u1", "u2"), quality_name="panel_quality.json"):
     q_all = {}
     spy = pd.read_csv(RAW / "SPY.csv", parse_dates=["date"])
     cal = pd.DatetimeIndex(spy.loc[(spy["date"] >= START) & (spy["close"] > 0), "date"])
-    sel = pd.read_csv(DATA / "u1_final.csv")
-    for name, tickers in (("u1", sel["ticker"].tolist()), ("u2", U2)):
+    lists = {"u2": U2, "u3": U3}
+    if "u1" in universes:
+        lists["u1"] = pd.read_csv(DATA / "u1_final.csv")["ticker"].tolist()
+    for name, tickers in ((u, lists[u]) for u in universes):
         parts = []
         for t in tickers:
             if not (RAW / f"{t}.csv").exists():
@@ -220,7 +233,7 @@ def build():
         p[COLS] = p[COLS].astype("float64")
         p.to_parquet(DATA / f"panel_{name}.parquet", index=False)
         print(name, "rows", len(p), "tickers", p.ticker.nunique(), p.date.min().date(), p.date.max().date(), flush=True)
-    (DATA / "panel_quality.json").write_text(json.dumps(
+    (DATA / quality_name).write_text(json.dumps(
         {"calendar_days": len(cal), "calendar_start": str(cal[0].date()), "calendar_end": str(cal[-1].date()),
          "tickers": q_all}, ensure_ascii=False, indent=1), encoding="utf-8")
 
@@ -230,8 +243,12 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "select":
         select()
+    elif cmd == "fetch" and "u3" in sys.argv[2:]:
+        print("실패:", fetch(U3, force="--force" in sys.argv, fail_name="_failures_u3.json"))
     elif cmd == "fetch":
         sel = pd.read_csv(DATA / "u1_final.csv")["ticker"].tolist()
         print("실패:", fetch(U2 + sel, force="--force" in sys.argv))
+    elif cmd == "build" and "u3" in sys.argv[2:]:
+        build(("u3",), "panel_quality_u3.json")
     elif cmd == "build":
         build()

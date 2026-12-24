@@ -1,0 +1,26 @@
+{
+ "universe": "u3",
+ "window": 0,
+ "fit_samples": 46677,
+ "valid_samples": 9324,
+ "test_samples": 18648,
+ "batches_per_epoch": 46,
+ "free_mb_start": 17324,
+ "gru": {
+  "sec_per_batch": 0.511,
+  "gather_share": 0.008,
+  "train_sec_per_epoch": 23.5,
+  "predict_sec_per_1k": 0.1832,
+  "valid_sec_per_epoch": 1.7,
+  "params": 38849
+ },
+ "patchtst": {
+  "sec_per_batch": 1.324,
+  "gather_share": 0.006,
+  "train_sec_per_epoch": 60.9,
+  "predict_sec_per_1k": 0.2342,
+  "valid_sec_per_epoch": 2.2,
+  "params": 105345
+ },
+ "free_mb_end": 15693
+}

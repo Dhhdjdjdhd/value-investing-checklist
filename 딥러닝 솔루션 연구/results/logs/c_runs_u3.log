@@ -1,0 +1,623 @@
+=== 2026-12-20 17:51:31 시작 --model lgb --universe u3 (시도 1)
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창0(dev, 테스트 2009~) 씨앗0: 학습 6초 행 47798 학습IC +0.1148  | 남은 메모리 16487MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창1(dev, 테스트 2011~) 씨앗0: 학습 5초 행 55907 학습IC +0.1005  | 남은 메모리 16498MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창2(dev, 테스트 2013~) 씨앗0: 학습 6초 행 61570 학습IC +0.0720  | 남은 메모리 16306MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창3(dev, 테스트 2015~) 씨앗0: 학습 6초 행 64750 학습IC +0.0832  | 남은 메모리 16320MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창4(dev, 테스트 2017~) 씨앗0: 학습 6초 행 64750 학습IC +0.0823  | 남은 메모리 16333MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창5(confirm, 테스트 2019~) 씨앗0: 학습 7초 행 64676 학습IC +0.1135  | 남은 메모리 16371MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창6(confirm, 테스트 2021~) 씨앗0: 학습 7초 행 64787 학습IC +0.1124  | 남은 메모리 15950MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창7(confirm, 테스트 2023~) 씨앗0: 학습 6초 행 64750 학습IC +0.1002  | 남은 메모리 15907MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_u3 창8(confirm, 테스트 2025~) 씨앗0: 학습 5초 행 64676 학습IC +0.0831  | 남은 메모리 17411MB
+끝: lgb_u3 64초
+=== 2026-12-20 17:52:39 완료 --model lgb --universe u3
+=== 2026-12-20 17:53:40 시작 --model lgb --universe u3 --shuffle (시도 1)
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창0(dev, 테스트 2009~) 씨앗0: 학습 6초 행 47798 학습IC +nan  | 남은 메모리 16894MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창1(dev, 테스트 2011~) 씨앗0: 학습 6초 행 55907 학습IC +nan  | 남은 메모리 16909MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창2(dev, 테스트 2013~) 씨앗0: 학습 7초 행 61570 학습IC +nan  | 남은 메모리 16837MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창3(dev, 테스트 2015~) 씨앗0: 학습 7초 행 64750 학습IC +nan  | 남은 메모리 16740MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창4(dev, 테스트 2017~) 씨앗0: 학습 7초 행 64750 학습IC +nan  | 남은 메모리 16592MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창5(confirm, 테스트 2019~) 씨앗0: 학습 7초 행 64676 학습IC +nan  | 남은 메모리 16644MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창6(confirm, 테스트 2021~) 씨앗0: 학습 6초 행 64787 학습IC +nan  | 남은 메모리 16747MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창7(confirm, 테스트 2023~) 씨앗0: 학습 5초 행 64750 학습IC +nan  | 남은 메모리 16775MB
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+C:\Users\pc25\AppData\Local\Programs\Python\Python312\Lib\site-packages\sklearn\utils\validation.py:2749: UserWarning: X does not have valid feature names, but LGBMRegressor was fitted with feature names
+  warnings.warn(
+lgb_shuf_u3 창8(confirm, 테스트 2025~) 씨앗0: 학습 4초 행 64676 학습IC +nan  | 남은 메모리 17429MB
+끝: lgb_shuf_u3 66초
+=== 2026-12-20 17:54:51 완료 --model lgb --universe u3 --shuffle
+=== 2026-12-20 17:55:52 시작 --model gru --universe u3 --date-stride 5 --valid-stride 1 --seeds 3 (시도 1)
+    gru 씨앗0 에폭1 검증IC=+0.0060 11.2초
+    gru 씨앗0 에폭2 검증IC=+0.0116 9.0초
+    gru 씨앗0 에폭3 검증IC=+0.0135 6.9초
+    gru 씨앗0 에폭4 검증IC=+0.0150 5.4초
+    gru 씨앗0 에폭5 검증IC=+0.0163 5.1초
+    gru 씨앗0 에폭6 검증IC=+0.0199 7.1초
+    gru 씨앗0 에폭7 검증IC=+0.0237 5.3초
+    gru 씨앗0 에폭8 검증IC=+0.0201 4.9초
+    gru 씨앗0 에폭9 검증IC=+0.0157 4.9초
+    gru 씨앗0 에폭10 검증IC=+0.0135 4.8초
+gru_u3 창0(dev, 테스트 2009~) 씨앗0: 학습 66초 행 9575 학습IC +0.0304 epochs=10 best_epoch=7 valid_ic=0.02370794381802388 train_samples=9350 | 남은 메모리 17807MB
+    gru 씨앗1 에폭1 검증IC=+0.0021 4.8초
+    gru 씨앗1 에폭2 검증IC=+0.0161 4.9초
+    gru 씨앗1 에폭3 검증IC=+0.0154 5.0초
+    gru 씨앗1 에폭4 검증IC=+0.0175 4.8초
+    gru 씨앗1 에폭5 검증IC=+0.0122 5.3초
+    gru 씨앗1 에폭6 검증IC=+0.0119 4.8초
+    gru 씨앗1 에폭7 검증IC=+0.0114 5.1초
+gru_u3 창0(dev, 테스트 2009~) 씨앗1: 학습 35초 행 9575 학습IC +0.0221 epochs=7 best_epoch=4 valid_ic=0.017450732997295895 train_samples=9350 | 남은 메모리 17801MB
+    gru 씨앗2 에폭1 검증IC=-0.0024 5.2초
+    gru 씨앗2 에폭2 검증IC=-0.0052 5.4초
+    gru 씨앗2 에폭3 검증IC=+0.0033 6.6초
+    gru 씨앗2 에폭4 검증IC=+0.0022 5.9초
+    gru 씨앗2 에폭5 검증IC=+0.0106 5.8초
+    gru 씨앗2 에폭6 검증IC=+0.0099 6.0초
+    gru 씨앗2 에폭7 검증IC=+0.0122 6.1초
+    gru 씨앗2 에폭8 검증IC=+0.0094 6.1초
+    gru 씨앗2 에폭9 검증IC=+0.0098 5.7초
+    gru 씨앗2 에폭10 검증IC=+0.0155 5.9초
+    gru 씨앗2 에폭11 검증IC=+0.0066 5.8초
+    gru 씨앗2 에폭12 검증IC=-0.0080 6.0초
+    gru 씨앗2 에폭13 검증IC=+0.0001 5.8초
+gru_u3 창0(dev, 테스트 2009~) 씨앗2: 학습 76초 행 9575 학습IC +0.0433 epochs=13 best_epoch=10 valid_ic=0.015527826427692197 train_samples=9350 | 남은 메모리 17737MB
+    gru 씨앗0 에폭1 검증IC=+0.0294 7.0초
+    gru 씨앗0 에폭2 검증IC=+0.0619 6.6초
+    gru 씨앗0 에폭3 검증IC=+0.0397 6.2초
+    gru 씨앗0 에폭4 검증IC=+0.0247 5.4초
+    gru 씨앗0 에폭5 검증IC=+0.0411 5.8초
+gru_u3 창1(dev, 테스트 2011~) 씨앗0: 학습 31초 행 11206 학습IC +0.0595 epochs=5 best_epoch=2 valid_ic=0.06187206321862117 train_samples=11041 | 남은 메모리 17758MB
+    gru 씨앗1 에폭1 검증IC=+0.0578 5.7초
+    gru 씨앗1 에폭2 검증IC=+0.0630 7.6초
+    gru 씨앗1 에폭3 검증IC=+0.0610 6.8초
+    gru 씨앗1 에폭4 검증IC=+0.0572 6.4초
+    gru 씨앗1 에폭5 검증IC=+0.0490 6.4초
+gru_u3 창1(dev, 테스트 2011~) 씨앗1: 학습 33초 행 11206 학습IC +0.0499 epochs=5 best_epoch=2 valid_ic=0.06296613638863968 train_samples=11041 | 남은 메모리 17614MB
+    gru 씨앗2 에폭1 검증IC=+0.0186 6.6초
+    gru 씨앗2 에폭2 검증IC=+0.0562 6.6초
+    gru 씨앗2 에폭3 검증IC=+0.0552 6.4초
+    gru 씨앗2 에폭4 검증IC=+0.0312 6.3초
+    gru 씨앗2 에폭5 검증IC=+0.0335 6.5초
+gru_u3 창1(dev, 테스트 2011~) 씨앗2: 학습 33초 행 11206 학습IC +0.0427 epochs=5 best_epoch=2 valid_ic=0.05617229851752825 train_samples=11041 | 남은 메모리 17663MB
+    gru 씨앗0 에폭1 검증IC=+0.0412 7.0초
+    gru 씨앗0 에폭2 검증IC=+0.0591 7.4초
+    gru 씨앗0 에폭3 검증IC=+0.0527 7.0초
+    gru 씨앗0 에폭4 검증IC=+0.0448 5.8초
+    gru 씨앗0 에폭5 검증IC=+0.0382 5.8초
+gru_u3 창2(dev, 테스트 2013~) 씨앗0: 학습 33초 행 12320 학습IC +0.0479 epochs=5 best_epoch=2 valid_ic=0.05908359277405843 train_samples=12200 | 남은 메모리 17788MB
+    gru 씨앗1 에폭1 검증IC=-0.0131 5.7초
+    gru 씨앗1 에폭2 검증IC=+0.0381 5.7초
+    gru 씨앗1 에폭3 검증IC=+0.0359 5.9초
+    gru 씨앗1 에폭4 검증IC=+0.0355 6.6초
+    gru 씨앗1 에폭5 검증IC=+0.0355 7.7초
+gru_u3 창2(dev, 테스트 2013~) 씨앗1: 학습 32초 행 12320 학습IC +0.0538 epochs=5 best_epoch=2 valid_ic=0.038081390293832194 train_samples=12200 | 남은 메모리 17695MB
+    gru 씨앗2 에폭1 검증IC=+0.0527 6.3초
+    gru 씨앗2 에폭2 검증IC=+0.0432 5.7초
+    gru 씨앗2 에폭3 검증IC=+0.0454 5.5초
+    gru 씨앗2 에폭4 검증IC=+0.0443 5.7초
+gru_u3 창2(dev, 테스트 2013~) 씨앗2: 학습 23초 행 12320 학습IC +0.0465 epochs=4 best_epoch=1 valid_ic=0.05266037201073687 train_samples=12200 | 남은 메모리 17813MB
+    gru 씨앗0 에폭1 검증IC=+0.0389 6.0초
+    gru 씨앗0 에폭2 검증IC=-0.0176 5.9초
+    gru 씨앗0 에폭3 검증IC=+0.0164 5.7초
+    gru 씨앗0 에폭4 검증IC=+0.0029 5.9초
+gru_u3 창3(dev, 테스트 2015~) 씨앗0: 학습 24초 행 12950 학습IC +0.0292 epochs=4 best_epoch=1 valid_ic=0.038885337778005555 train_samples=12950 | 남은 메모리 17819MB
+    gru 씨앗1 에폭1 검증IC=+0.0100 5.8초
+    gru 씨앗1 에폭2 검증IC=-0.0216 6.0초
+    gru 씨앗1 에폭3 검증IC=-0.0103 5.8초
+    gru 씨앗1 에폭4 검증IC=+0.0026 5.7초
+gru_u3 창3(dev, 테스트 2015~) 씨앗1: 학습 23초 행 12950 학습IC -0.0045 epochs=4 best_epoch=1 valid_ic=0.009970606112813332 train_samples=12950 | 남은 메모리 17834MB
+    gru 씨앗2 에폭1 검증IC=-0.0399 5.7초
+    gru 씨앗2 에폭2 검증IC=-0.0099 5.8초
+    gru 씨앗2 에폭3 검증IC=-0.0024 5.8초
+    gru 씨앗2 에폭4 검증IC=-0.0030 5.7초
+    gru 씨앗2 에폭5 검증IC=+0.0066 5.7초
+    gru 씨앗2 에폭6 검증IC=+0.0336 5.8초
+    gru 씨앗2 에폭7 검증IC=+0.0049 5.9초
+    gru 씨앗2 에폭8 검증IC=+0.0436 5.9초
+    gru 씨앗2 에폭9 검증IC=+0.0179 5.8초
+    gru 씨앗2 에폭10 검증IC=+0.0338 5.8초
+    gru 씨앗2 에폭11 검증IC=+0.0222 5.7초
+gru_u3 창3(dev, 테스트 2015~) 씨앗2: 학습 64초 행 12950 학습IC +0.0505 epochs=11 best_epoch=8 valid_ic=0.04356842761869673 train_samples=12950 | 남은 메모리 17869MB
+    gru 씨앗0 에폭1 검증IC=+0.0203 5.9초
+    gru 씨앗0 에폭2 검증IC=+0.0096 6.0초
+    gru 씨앗0 에폭3 검증IC=+0.0052 5.7초
+    gru 씨앗0 에폭4 검증IC=-0.0011 5.8초
+gru_u3 창4(dev, 테스트 2017~) 씨앗0: 학습 23초 행 12950 학습IC +0.1034 epochs=4 best_epoch=1 valid_ic=0.020306444443816702 train_samples=12950 | 남은 메모리 17828MB
+    gru 씨앗1 에폭1 검증IC=+0.0243 5.9초
+    gru 씨앗1 에폭2 검증IC=+0.0027 5.7초
+    gru 씨앗1 에폭3 검증IC=+0.0061 6.2초
+    gru 씨앗1 에폭4 검증IC=-0.0010 5.7초
+gru_u3 창4(dev, 테스트 2017~) 씨앗1: 학습 24초 행 12950 학습IC +0.0896 epochs=4 best_epoch=1 valid_ic=0.024322617548549835 train_samples=12950 | 남은 메모리 17877MB
+    gru 씨앗2 에폭1 검증IC=+0.0142 5.6초
+    gru 씨앗2 에폭2 검증IC=+0.0059 5.7초
+    gru 씨앗2 에폭3 검증IC=-0.0050 5.7초
+    gru 씨앗2 에폭4 검증IC=-0.0022 5.7초
+gru_u3 창4(dev, 테스트 2017~) 씨앗2: 학습 23초 행 12950 학습IC +0.1040 epochs=4 best_epoch=1 valid_ic=0.01416490673362672 train_samples=12950 | 남은 메모리 17916MB
+    gru 씨앗0 에폭1 검증IC=-0.0438 5.6초
+    gru 씨앗0 에폭2 검증IC=-0.0004 5.7초
+    gru 씨앗0 에폭3 검증IC=-0.0227 5.7초
+    gru 씨앗0 에폭4 검증IC=-0.0147 5.7초
+    gru 씨앗0 에폭5 검증IC=-0.0211 5.7초
+gru_u3 창5(confirm, 테스트 2019~) 씨앗0: 학습 28초 행 12950 학습IC +0.0861 epochs=5 best_epoch=2 valid_ic=-0.00037215295699435453 train_samples=12950 | 남은 메모리 17916MB
+    gru 씨앗1 에폭1 검증IC=-0.0171 5.6초
+    gru 씨앗1 에폭2 검증IC=-0.0000 5.6초
+    gru 씨앗1 에폭3 검증IC=-0.0088 5.6초
+    gru 씨앗1 에폭4 검증IC=-0.0089 5.6초
+    gru 씨앗1 에폭5 검증IC=+0.0011 5.6초
+    gru 씨앗1 에폭6 검증IC=-0.0078 5.6초
+    gru 씨앗1 에폭7 검증IC=-0.0132 5.6초
+    gru 씨앗1 에폭8 검증IC=+0.0001 5.6초
+gru_u3 창5(confirm, 테스트 2019~) 씨앗1: 학습 45초 행 12950 학습IC +0.0781 epochs=8 best_epoch=5 valid_ic=0.001115240034214852 train_samples=12950 | 남은 메모리 17927MB
+    gru 씨앗2 에폭1 검증IC=+0.0016 5.6초
+    gru 씨앗2 에폭2 검증IC=-0.0152 5.7초
+    gru 씨앗2 에폭3 검증IC=-0.0162 5.6초
+    gru 씨앗2 에폭4 검증IC=-0.0040 5.6초
+gru_u3 창5(confirm, 테스트 2019~) 씨앗2: 학습 23초 행 12950 학습IC +0.0590 epochs=4 best_epoch=1 valid_ic=0.0015597631983443362 train_samples=12950 | 남은 메모리 17915MB
+    gru 씨앗0 에폭1 검증IC=+0.0675 5.6초
+    gru 씨앗0 에폭2 검증IC=+0.0774 5.6초
+    gru 씨앗0 에폭3 검증IC=+0.0781 5.7초
+    gru 씨앗0 에폭4 검증IC=+0.0783 5.6초
+    gru 씨앗0 에폭5 검증IC=+0.0806 5.6초
+    gru 씨앗0 에폭6 검증IC=+0.0825 5.6초
+    gru 씨앗0 에폭7 검증IC=+0.0834 5.6초
+    gru 씨앗0 에폭8 검증IC=+0.0847 5.8초
+    gru 씨앗0 에폭9 검증IC=+0.0828 5.7초
+    gru 씨앗0 에폭10 검증IC=+0.0860 5.6초
+    gru 씨앗0 에폭11 검증IC=+0.0913 5.7초
+    gru 씨앗0 에폭12 검증IC=+0.0872 5.7초
+    gru 씨앗0 에폭13 검증IC=+0.0916 5.7초
+    gru 씨앗0 에폭14 검증IC=+0.0936 5.6초
+    gru 씨앗0 에폭15 검증IC=+0.0921 5.6초
+    gru 씨앗0 에폭16 검증IC=+0.0950 5.7초
+    gru 씨앗0 에폭17 검증IC=+0.0954 5.8초
+    gru 씨앗0 에폭18 검증IC=+0.0980 5.6초
+    gru 씨앗0 에폭19 검증IC=+0.0925 5.8초
+    gru 씨앗0 에폭20 검증IC=+0.0902 5.7초
+gru_u3 창6(confirm, 테스트 2021~) 씨앗0: 학습 113초 행 12987 학습IC +0.0091 epochs=20 best_epoch=18 valid_ic=0.09801145632260044 train_samples=12987 | 남은 메모리 18115MB
+    gru 씨앗1 에폭1 검증IC=+0.0466 5.5초
+    gru 씨앗1 에폭2 검증IC=+0.0658 5.7초
+    gru 씨앗1 에폭3 검증IC=+0.0699 5.6초
+    gru 씨앗1 에폭4 검증IC=+0.0782 6.3초
+    gru 씨앗1 에폭5 검증IC=+0.0802 6.0초
+    gru 씨앗1 에폭6 검증IC=+0.0819 6.1초
+    gru 씨앗1 에폭7 검증IC=+0.0839 5.9초
+    gru 씨앗1 에폭8 검증IC=+0.0842 5.7초
+    gru 씨앗1 에폭9 검증IC=+0.0919 5.8초
+    gru 씨앗1 에폭10 검증IC=+0.0927 5.7초
+    gru 씨앗1 에폭11 검증IC=+0.0920 5.7초
+    gru 씨앗1 에폭12 검증IC=+0.0948 5.7초
+    gru 씨앗1 에폭13 검증IC=+0.0945 5.7초
+    gru 씨앗1 에폭14 검증IC=+0.0956 5.8초
+    gru 씨앗1 에폭15 검증IC=+0.0933 5.6초
+    gru 씨앗1 에폭16 검증IC=+0.0965 5.7초
+    gru 씨앗1 에폭17 검증IC=+0.0953 5.6초
+    gru 씨앗1 에폭18 검증IC=+0.0929 5.7초
+    gru 씨앗1 에폭19 검증IC=+0.0968 5.8초
+    gru 씨앗1 에폭20 검증IC=+0.0955 5.7초
+gru_u3 창6(confirm, 테스트 2021~) 씨앗1: 학습 115초 행 12987 학습IC +0.0156 epochs=20 best_epoch=19 valid_ic=0.0968241769792748 train_samples=12987 | 남은 메모리 18079MB
+    gru 씨앗2 에폭1 검증IC=+0.0592 5.6초
+    gru 씨앗2 에폭2 검증IC=+0.0714 5.6초
+    gru 씨앗2 에폭3 검증IC=+0.0727 5.6초
+    gru 씨앗2 에폭4 검증IC=+0.0767 5.8초
+    gru 씨앗2 에폭5 검증IC=+0.0801 5.6초
+    gru 씨앗2 에폭6 검증IC=+0.0830 5.7초
+    gru 씨앗2 에폭7 검증IC=+0.0864 5.6초
+    gru 씨앗2 에폭8 검증IC=+0.0844 5.6초
+    gru 씨앗2 에폭9 검증IC=+0.0853 5.7초
+    gru 씨앗2 에폭10 검증IC=+0.0923 5.9초
+    gru 씨앗2 에폭11 검증IC=+0.0942 5.7초
+    gru 씨앗2 에폭12 검증IC=+0.0914 5.6초
+    gru 씨앗2 에폭13 검증IC=+0.0956 5.7초
+    gru 씨앗2 에폭14 검증IC=+0.0969 5.6초
+    gru 씨앗2 에폭15 검증IC=+0.0986 5.7초
+    gru 씨앗2 에폭16 검증IC=+0.0989 5.7초
+    gru 씨앗2 에폭17 검증IC=+0.0964 5.8초
+    gru 씨앗2 에폭18 검증IC=+0.0964 5.7초
+    gru 씨앗2 에폭19 검증IC=+0.0947 6.2초
+gru_u3 창6(confirm, 테스트 2021~) 씨앗2: 학습 109초 행 12987 학습IC -0.0010 epochs=19 best_epoch=16 valid_ic=0.09890379628167396 train_samples=12987 | 남은 메모리 18056MB
+    gru 씨앗0 에폭1 검증IC=-0.0328 5.8초
+    gru 씨앗0 에폭2 검증IC=-0.0246 5.6초
+    gru 씨앗0 에폭3 검증IC=-0.0176 5.6초
+    gru 씨앗0 에폭4 검증IC=-0.0220 5.7초
+    gru 씨앗0 에폭5 검증IC=-0.0267 5.6초
+    gru 씨앗0 에폭6 검증IC=-0.0166 5.8초
+    gru 씨앗0 에폭7 검증IC=-0.0280 5.6초
+    gru 씨앗0 에폭8 검증IC=-0.0265 5.7초
+    gru 씨앗0 에폭9 검증IC=-0.0270 5.7초
+gru_u3 창7(confirm, 테스트 2023~) 씨앗0: 학습 51초 행 12950 학습IC +0.0695 epochs=9 best_epoch=6 valid_ic=-0.01664787118208236 train_samples=12950 | 남은 메모리 18038MB
+    gru 씨앗1 에폭1 검증IC=-0.0559 5.7초
+    gru 씨앗1 에폭2 검증IC=-0.0205 5.8초
+    gru 씨앗1 에폭3 검증IC=-0.0180 5.6초
+    gru 씨앗1 에폭4 검증IC=-0.0252 5.7초
+    gru 씨앗1 에폭5 검증IC=-0.0263 5.9초
+    gru 씨앗1 에폭6 검증IC=-0.0215 5.7초
+gru_u3 창7(confirm, 테스트 2023~) 씨앗1: 학습 35초 행 12950 학습IC +0.0683 epochs=6 best_epoch=3 valid_ic=-0.017960257415242754 train_samples=12950 | 남은 메모리 17973MB
+    gru 씨앗2 에폭1 검증IC=-0.0390 5.8초
+    gru 씨앗2 에폭2 검증IC=-0.0264 5.7초
+    gru 씨앗2 에폭3 검증IC=-0.0198 5.8초
+    gru 씨앗2 에폭4 검증IC=-0.0252 6.1초
+    gru 씨앗2 에폭5 검증IC=-0.0296 5.8초
+    gru 씨앗2 에폭6 검증IC=-0.0292 5.8초
+gru_u3 창7(confirm, 테스트 2023~) 씨앗2: 학습 35초 행 12950 학습IC +0.0618 epochs=6 best_epoch=3 valid_ic=-0.019806530023874596 train_samples=12950 | 남은 메모리 17947MB
+    gru 씨앗0 에폭1 검증IC=-0.0027 5.7초
+    gru 씨앗0 에폭2 검증IC=-0.0050 5.7초
+    gru 씨앗0 에폭3 검증IC=-0.0005 5.8초
+    gru 씨앗0 에폭4 검증IC=-0.0110 5.6초
+    gru 씨앗0 에폭5 검증IC=-0.0094 5.8초
+    gru 씨앗0 에폭6 검증IC=-0.0069 5.6초
+gru_u3 창8(confirm, 테스트 2025~) 씨앗0: 학습 34초 행 12950 학습IC +0.0817 epochs=6 best_epoch=3 valid_ic=-0.0004979171258793178 train_samples=12950 | 남은 메모리 17978MB
+    gru 씨앗1 에폭1 검증IC=-0.0073 5.6초
+    gru 씨앗1 에폭2 검증IC=-0.0001 5.7초
+    gru 씨앗1 에폭3 검증IC=-0.0057 5.7초
+    gru 씨앗1 에폭4 검증IC=-0.0022 5.8초
+    gru 씨앗1 에폭5 검증IC=-0.0230 5.6초
+gru_u3 창8(confirm, 테스트 2025~) 씨앗1: 학습 29초 행 12950 학습IC +0.0755 epochs=5 best_epoch=2 valid_ic=-7.446591321170265e-05 train_samples=12950 | 남은 메모리 17981MB
+    gru 씨앗2 에폭1 검증IC=-0.0011 5.6초
+    gru 씨앗2 에폭2 검증IC=-0.0005 5.7초
+    gru 씨앗2 에폭3 검증IC=-0.0077 5.6초
+    gru 씨앗2 에폭4 검증IC=-0.0177 5.8초
+    gru 씨앗2 에폭5 검증IC=-0.0212 5.7초
+gru_u3 창8(confirm, 테스트 2025~) 씨앗2: 학습 28초 행 12950 학습IC +0.0890 epochs=5 best_epoch=2 valid_ic=-0.0005387785218739646 train_samples=12950 | 남은 메모리 17990MB
+끝: gru_u3 1240초
+=== 2026-12-20 18:16:33 완료 --model gru --universe u3 --date-stride 5 --valid-stride 1 --seeds 3
+=== 2026-12-20 18:17:34 시작 --model patchtst --universe u3 --date-stride 5 --valid-stride 1 --seeds 3 (시도 1)
+    patchtst 씨앗0 에폭1 검증IC=-0.0037 6.8초
+    patchtst 씨앗0 에폭2 검증IC=+0.0316 6.6초
+    patchtst 씨앗0 에폭3 검증IC=-0.0078 6.7초
+    patchtst 씨앗0 에폭4 검증IC=+0.0168 6.8초
+    patchtst 씨앗0 에폭5 검증IC=+0.0253 6.9초
+patchtst_u3 창0(dev, 테스트 2009~) 씨앗0: 학습 35초 행 9575 학습IC +0.0753 epochs=5 best_epoch=2 valid_ic=0.03164210978838742 train_samples=9350 | 남은 메모리 17439MB
+    patchtst 씨앗1 에폭1 검증IC=-0.0528 7.0초
+    patchtst 씨앗1 에폭2 검증IC=-0.0178 7.0초
+    patchtst 씨앗1 에폭3 검증IC=+0.0119 7.0초
+    patchtst 씨앗1 에폭4 검증IC=-0.0011 7.4초
+    patchtst 씨앗1 에폭5 검증IC=+0.0470 7.4초
+    patchtst 씨앗1 에폭6 검증IC=+0.0197 7.1초
+    patchtst 씨앗1 에폭7 검증IC=+0.0268 7.1초
+    patchtst 씨앗1 에폭8 검증IC=+0.0136 7.1초
+patchtst_u3 창0(dev, 테스트 2009~) 씨앗1: 학습 57초 행 9575 학습IC +0.1625 epochs=8 best_epoch=5 valid_ic=0.04700324745504428 train_samples=9350 | 남은 메모리 17411MB
+    patchtst 씨앗2 에폭1 검증IC=+0.0108 7.2초
+    patchtst 씨앗2 에폭2 검증IC=+0.0019 7.2초
+    patchtst 씨앗2 에폭3 검증IC=-0.0046 7.2초
+    patchtst 씨앗2 에폭4 검증IC=+0.0077 7.4초
+patchtst_u3 창0(dev, 테스트 2009~) 씨앗2: 학습 29초 행 9575 학습IC +0.0671 epochs=4 best_epoch=1 valid_ic=0.010807827383475651 train_samples=9350 | 남은 메모리 17412MB
+    patchtst 씨앗0 에폭1 검증IC=-0.0290 8.4초
+    patchtst 씨앗0 에폭2 검증IC=+0.0119 10.1초
+    patchtst 씨앗0 에폭3 검증IC=-0.0257 8.8초
+    patchtst 씨앗0 에폭4 검증IC=+0.0351 8.6초
+    patchtst 씨앗0 에폭5 검증IC=+0.0307 8.7초
+    patchtst 씨앗0 에폭6 검증IC=+0.0080 8.8초
+    patchtst 씨앗0 에폭7 검증IC=+0.0225 8.9초
+patchtst_u3 창1(dev, 테스트 2011~) 씨앗0: 학습 62초 행 11206 학습IC +0.1590 epochs=7 best_epoch=4 valid_ic=0.03507549510128757 train_samples=11041 | 남은 메모리 17383MB
+    patchtst 씨앗1 에폭1 검증IC=-0.0319 9.0초
+    patchtst 씨앗1 에폭2 검증IC=+0.0357 8.9초
+    patchtst 씨앗1 에폭3 검증IC=+0.0307 9.1초
+    patchtst 씨앗1 에폭4 검증IC=+0.0028 9.2초
+    patchtst 씨앗1 에폭5 검증IC=+0.0004 9.1초
+patchtst_u3 창1(dev, 테스트 2011~) 씨앗1: 학습 45초 행 11206 학습IC +0.0743 epochs=5 best_epoch=2 valid_ic=0.03566437396803853 train_samples=11041 | 남은 메모리 17386MB
+    patchtst 씨앗2 에폭1 검증IC=+0.0069 9.3초
+    patchtst 씨앗2 에폭2 검증IC=+0.0540 9.4초
+    patchtst 씨앗2 에폭3 검증IC=+0.0255 9.4초
+    patchtst 씨앗2 에폭4 검증IC=+0.0286 9.4초
+    patchtst 씨앗2 에폭5 검증IC=+0.0426 9.4초
+patchtst_u3 창1(dev, 테스트 2011~) 씨앗2: 학습 47초 행 11206 학습IC +0.1389 epochs=5 best_epoch=2 valid_ic=0.05400563711366674 train_samples=11041 | 남은 메모리 17404MB
+    patchtst 씨앗0 에폭1 검증IC=+0.0310 10.2초
+    patchtst 씨앗0 에폭2 검증IC=-0.0140 10.3초
+    patchtst 씨앗0 에폭3 검증IC=+0.0027 10.4초
+    patchtst 씨앗0 에폭4 검증IC=-0.0293 10.6초
+patchtst_u3 창2(dev, 테스트 2013~) 씨앗0: 학습 42초 행 12320 학습IC +0.0168 epochs=4 best_epoch=1 valid_ic=0.031036805818463097 train_samples=12200 | 남은 메모리 17382MB
+    patchtst 씨앗1 에폭1 검증IC=-0.0229 10.6초
+    patchtst 씨앗1 에폭2 검증IC=-0.0097 10.5초
+    patchtst 씨앗1 에폭3 검증IC=+0.0162 11.0초
+    patchtst 씨앗1 에폭4 검증IC=+0.0103 10.7초
+    patchtst 씨앗1 에폭5 검증IC=+0.0220 10.5초
+    patchtst 씨앗1 에폭6 검증IC=+0.0124 10.9초
+    patchtst 씨앗1 에폭7 검증IC=+0.0320 10.6초
+    patchtst 씨앗1 에폭8 검증IC=-0.0066 10.7초
+    patchtst 씨앗1 에폭9 검증IC=+0.0057 10.7초
+    patchtst 씨앗1 에폭10 검증IC=+0.0052 10.7초
+patchtst_u3 창2(dev, 테스트 2013~) 씨앗1: 학습 107초 행 12320 학습IC +0.1422 epochs=10 best_epoch=7 valid_ic=0.031991792016102784 train_samples=12200 | 남은 메모리 17427MB
+    patchtst 씨앗2 에폭1 검증IC=-0.0149 10.6초
+    patchtst 씨앗2 에폭2 검증IC=+0.0069 10.7초
+    patchtst 씨앗2 에폭3 검증IC=+0.0114 10.8초
+    patchtst 씨앗2 에폭4 검증IC=-0.0241 10.8초
+    patchtst 씨앗2 에폭5 검증IC=+0.0184 10.7초
+    patchtst 씨앗2 에폭6 검증IC=+0.0195 10.7초
+    patchtst 씨앗2 에폭7 검증IC=+0.0112 10.7초
+    patchtst 씨앗2 에폭8 검증IC=-0.0152 10.7초
+    patchtst 씨앗2 에폭9 검증IC=+0.0081 10.7초
+patchtst_u3 창2(dev, 테스트 2013~) 씨앗2: 학습 96초 행 12320 학습IC +0.1100 epochs=9 best_epoch=6 valid_ic=0.019477746833014363 train_samples=12200 | 남은 메모리 17435MB
+    patchtst 씨앗0 에폭1 검증IC=-0.0077 11.2초
+    patchtst 씨앗0 에폭2 검증IC=-0.0415 11.2초
+    patchtst 씨앗0 에폭3 검증IC=-0.0231 11.2초
+    patchtst 씨앗0 에폭4 검증IC=-0.0039 11.2초
+    patchtst 씨앗0 에폭5 검증IC=+0.0372 11.3초
+    patchtst 씨앗0 에폭6 검증IC=+0.0084 11.3초
+    patchtst 씨앗0 에폭7 검증IC=-0.0004 11.3초
+    patchtst 씨앗0 에폭8 검증IC=+0.0199 11.2초
+patchtst_u3 창3(dev, 테스트 2015~) 씨앗0: 학습 90초 행 12950 학습IC +0.0772 epochs=8 best_epoch=5 valid_ic=0.037188035543639926 train_samples=12950 | 남은 메모리 17439MB
+    patchtst 씨앗1 에폭1 검증IC=+0.0325 11.2초
+    patchtst 씨앗1 에폭2 검증IC=-0.0045 11.5초
+    patchtst 씨앗1 에폭3 검증IC=+0.0429 11.2초
+    patchtst 씨앗1 에폭4 검증IC=+0.0264 11.6초
+    patchtst 씨앗1 에폭5 검증IC=+0.0069 11.2초
+    patchtst 씨앗1 에폭6 검증IC=+0.0249 11.2초
+patchtst_u3 창3(dev, 테스트 2015~) 씨앗1: 학습 68초 행 12950 학습IC +0.1010 epochs=6 best_epoch=3 valid_ic=0.04290478694744785 train_samples=12950 | 남은 메모리 17425MB
+    patchtst 씨앗2 에폭1 검증IC=-0.0158 12.1초
+    patchtst 씨앗2 에폭2 검증IC=+0.0152 11.7초
+    patchtst 씨앗2 에폭3 검증IC=+0.0180 12.0초
+    patchtst 씨앗2 에폭4 검증IC=-0.0048 11.7초
+    patchtst 씨앗2 에폭5 검증IC=+0.0145 11.2초
+    patchtst 씨앗2 에폭6 검증IC=+0.0032 11.7초
+patchtst_u3 창3(dev, 테스트 2015~) 씨앗2: 학습 70초 행 12950 학습IC +0.0673 epochs=6 best_epoch=3 valid_ic=0.017981823043972184 train_samples=12950 | 남은 메모리 17395MB
+    patchtst 씨앗0 에폭1 검증IC=-0.0109 11.3초
+    patchtst 씨앗0 에폭2 검증IC=-0.0033 11.5초
+    patchtst 씨앗0 에폭3 검증IC=-0.0146 11.5초
+    patchtst 씨앗0 에폭4 검증IC=-0.0157 11.3초
+    patchtst 씨앗0 에폭5 검증IC=+0.0213 11.4초
+    patchtst 씨앗0 에폭6 검증IC=-0.0032 11.4초
+    patchtst 씨앗0 에폭7 검증IC=+0.0268 11.3초
+    patchtst 씨앗0 에폭8 검증IC=+0.0116 11.5초
+    patchtst 씨앗0 에폭9 검증IC=-0.0010 11.3초
+    patchtst 씨앗0 에폭10 검증IC=-0.0287 11.3초
+patchtst_u3 창4(dev, 테스트 2017~) 씨앗0: 학습 114초 행 12950 학습IC +0.1722 epochs=10 best_epoch=7 valid_ic=0.02682484012261629 train_samples=12950 | 남은 메모리 17395MB
+    patchtst 씨앗1 에폭1 검증IC=-0.0114 11.3초
+    patchtst 씨앗1 에폭2 검증IC=-0.0232 11.7초
+    patchtst 씨앗1 에폭3 검증IC=-0.0039 11.4초
+    patchtst 씨앗1 에폭4 검증IC=+0.0009 11.2초
+    patchtst 씨앗1 에폭5 검증IC=+0.0102 11.5초
+    patchtst 씨앗1 에폭6 검증IC=-0.0008 11.4초
+    patchtst 씨앗1 에폭7 검증IC=+0.0178 11.2초
+    patchtst 씨앗1 에폭8 검증IC=-0.0101 11.6초
+    patchtst 씨앗1 에폭9 검증IC=+0.0020 11.6초
+    patchtst 씨앗1 에폭10 검증IC=+0.0036 11.8초
+patchtst_u3 창4(dev, 테스트 2017~) 씨앗1: 학습 115초 행 12950 학습IC +0.1780 epochs=10 best_epoch=7 valid_ic=0.01777091027431066 train_samples=12950 | 남은 메모리 17433MB
+    patchtst 씨앗2 에폭1 검증IC=+0.0127 11.3초
+    patchtst 씨앗2 에폭2 검증IC=-0.0062 11.3초
+    patchtst 씨앗2 에폭3 검증IC=-0.0093 11.3초
+    patchtst 씨앗2 에폭4 검증IC=-0.0081 11.2초
+patchtst_u3 창4(dev, 테스트 2017~) 씨앗2: 학습 45초 행 12950 학습IC +0.1306 epochs=4 best_epoch=1 valid_ic=0.012683542304306492 train_samples=12950 | 남은 메모리 17411MB
+    patchtst 씨앗0 에폭1 검증IC=+0.0355 11.2초
+    patchtst 씨앗0 에폭2 검증IC=-0.0154 11.3초
+    patchtst 씨앗0 에폭3 검증IC=+0.0212 11.2초
+    patchtst 씨앗0 에폭4 검증IC=-0.0331 11.3초
+patchtst_u3 창5(confirm, 테스트 2019~) 씨앗0: 학습 45초 행 12950 학습IC +0.0081 epochs=4 best_epoch=1 valid_ic=0.03550961084987699 train_samples=12950 | 남은 메모리 17433MB
+    patchtst 씨앗1 에폭1 검증IC=-0.0304 11.2초
+    patchtst 씨앗1 에폭2 검증IC=-0.0139 11.3초
+    patchtst 씨앗1 에폭3 검증IC=-0.0346 11.2초
+    patchtst 씨앗1 에폭4 검증IC=+0.0052 11.2초
+    patchtst 씨앗1 에폭5 검증IC=-0.0122 11.8초
+    patchtst 씨앗1 에폭6 검증IC=+0.0034 11.3초
+    patchtst 씨앗1 에폭7 검증IC=-0.0171 11.2초
+patchtst_u3 창5(confirm, 테스트 2019~) 씨앗1: 학습 80초 행 12950 학습IC +0.0967 epochs=7 best_epoch=4 valid_ic=0.005168196926057468 train_samples=12950 | 남은 메모리 17418MB
+    patchtst 씨앗2 에폭1 검증IC=-0.0085 11.2초
+    patchtst 씨앗2 에폭2 검증IC=-0.0247 11.2초
+    patchtst 씨앗2 에폭3 검증IC=-0.0329 11.7초
+    patchtst 씨앗2 에폭4 검증IC=+0.0028 11.7초
+    patchtst 씨앗2 에폭5 검증IC=-0.0042 11.9초
+    patchtst 씨앗2 에폭6 검증IC=-0.0205 12.5초
+    patchtst 씨앗2 에폭7 검증IC=+0.0034 11.3초
+    patchtst 씨앗2 에폭8 검증IC=-0.0140 11.5초
+    patchtst 씨앗2 에폭9 검증IC=-0.0111 11.2초
+    patchtst 씨앗2 에폭10 검증IC=-0.0231 11.2초
+patchtst_u3 창5(confirm, 테스트 2019~) 씨앗2: 학습 115초 행 12950 학습IC +0.1571 epochs=10 best_epoch=7 valid_ic=0.0033981072059062123 train_samples=12950 | 남은 메모리 17407MB
+    patchtst 씨앗0 에폭1 검증IC=+0.0545 11.3초
+    patchtst 씨앗0 에폭2 검증IC=+0.0287 11.2초
+    patchtst 씨앗0 에폭3 검증IC=+0.0307 11.7초
+    patchtst 씨앗0 에폭4 검증IC=+0.0211 11.2초
+patchtst_u3 창6(confirm, 테스트 2021~) 씨앗0: 학습 45초 행 12987 학습IC +0.0507 epochs=4 best_epoch=1 valid_ic=0.05454271746715808 train_samples=12987 | 남은 메모리 17405MB
+    patchtst 씨앗1 에폭1 검증IC=+0.0425 11.3초
+    patchtst 씨앗1 에폭2 검증IC=+0.0567 11.4초
+    patchtst 씨앗1 에폭3 검증IC=+0.0130 11.4초
+    patchtst 씨앗1 에폭4 검증IC=+0.0394 11.3초
+    patchtst 씨앗1 에폭5 검증IC=-0.0251 11.3초
+patchtst_u3 창6(confirm, 테스트 2021~) 씨앗1: 학습 57초 행 12987 학습IC +0.0550 epochs=5 best_epoch=2 valid_ic=0.056726721398899 train_samples=12987 | 남은 메모리 17413MB
+    patchtst 씨앗2 에폭1 검증IC=+0.0477 11.3초
+    patchtst 씨앗2 에폭2 검증IC=+0.0322 11.8초
+    patchtst 씨앗2 에폭3 검증IC=+0.0653 11.3초
+    patchtst 씨앗2 에폭4 검증IC=+0.0255 11.4초
+    patchtst 씨앗2 에폭5 검증IC=+0.0208 11.3초
+    patchtst 씨앗2 에폭6 검증IC=+0.0466 11.2초
+patchtst_u3 창6(confirm, 테스트 2021~) 씨앗2: 학습 68초 행 12987 학습IC +0.0341 epochs=6 best_epoch=3 valid_ic=0.06527994692411627 train_samples=12987 | 남은 메모리 17402MB
+    patchtst 씨앗0 에폭1 검증IC=+0.0151 11.2초
+    patchtst 씨앗0 에폭2 검증IC=+0.0344 11.2초
+    patchtst 씨앗0 에폭3 검증IC=+0.0191 11.3초
+    patchtst 씨앗0 에폭4 검증IC=+0.0025 11.4초
+    patchtst 씨앗0 에폭5 검증IC=+0.0090 11.2초
+patchtst_u3 창7(confirm, 테스트 2023~) 씨앗0: 학습 56초 행 12950 학습IC +0.0895 epochs=5 best_epoch=2 valid_ic=0.03440996030199162 train_samples=12950 | 남은 메모리 17543MB
+    patchtst 씨앗1 에폭1 검증IC=+0.0113 11.4초
+    patchtst 씨앗1 에폭2 검증IC=-0.0135 11.1초
+    patchtst 씨앗1 에폭3 검증IC=+0.0247 11.6초
+    patchtst 씨앗1 에폭4 검증IC=+0.0079 11.3초
+    patchtst 씨앗1 에폭5 검증IC=+0.0099 11.2초
+    patchtst 씨앗1 에폭6 검증IC=+0.0085 11.4초
+patchtst_u3 창7(confirm, 테스트 2023~) 씨앗1: 학습 68초 행 12950 학습IC +0.1041 epochs=6 best_epoch=3 valid_ic=0.024690163139168695 train_samples=12950 | 남은 메모리 17426MB
+    patchtst 씨앗2 에폭1 검증IC=+0.0302 11.1초
+    patchtst 씨앗2 에폭2 검증IC=+0.0027 11.4초
+    patchtst 씨앗2 에폭3 검증IC=-0.0140 11.4초
+    patchtst 씨앗2 에폭4 검증IC=-0.0012 11.4초
+patchtst_u3 창7(confirm, 테스트 2023~) 씨앗2: 학습 45초 행 12950 학습IC +0.0320 epochs=4 best_epoch=1 valid_ic=0.03023592957263367 train_samples=12950 | 남은 메모리 17395MB
+    patchtst 씨앗0 에폭1 검증IC=-0.0336 11.3초
+    patchtst 씨앗0 에폭2 검증IC=-0.0149 11.1초
+    patchtst 씨앗0 에폭3 검증IC=-0.0157 11.3초
+    patchtst 씨앗0 에폭4 검증IC=+0.0074 11.3초
+    patchtst 씨앗0 에폭5 검증IC=-0.0110 11.3초
+    patchtst 씨앗0 에폭6 검증IC=+0.0345 11.4초
+    patchtst 씨앗0 에폭7 검증IC=-0.0192 11.2초
+    patchtst 씨앗0 에폭8 검증IC=+0.0311 11.2초
+    patchtst 씨앗0 에폭9 검증IC=-0.0055 11.3초
+patchtst_u3 창8(confirm, 테스트 2025~) 씨앗0: 학습 102초 행 12950 학습IC +0.1190 epochs=9 best_epoch=6 valid_ic=0.03446914784411801 train_samples=12950 | 남은 메모리 17408MB
+    patchtst 씨앗1 에폭1 검증IC=-0.0154 11.4초
+    patchtst 씨앗1 에폭2 검증IC=-0.0295 11.5초
+    patchtst 씨앗1 에폭3 검증IC=+0.0300 11.3초
+    patchtst 씨앗1 에폭4 검증IC=+0.0027 11.2초
+    patchtst 씨앗1 에폭5 검증IC=+0.0435 11.4초
+    patchtst 씨앗1 에폭6 검증IC=-0.0303 11.4초
+    patchtst 씨앗1 에폭7 검증IC=-0.0040 11.4초
+    patchtst 씨앗1 에폭8 검증IC=-0.0061 11.4초
+patchtst_u3 창8(confirm, 테스트 2025~) 씨앗1: 학습 91초 행 12950 학습IC +0.0907 epochs=8 best_epoch=5 valid_ic=0.043508947419678166 train_samples=12950 | 남은 메모리 17394MB
+    patchtst 씨앗2 에폭1 검증IC=-0.0317 11.2초
+    patchtst 씨앗2 에폭2 검증IC=-0.0276 11.3초
+    patchtst 씨앗2 에폭3 검증IC=-0.0280 11.3초
+    patchtst 씨앗2 에폭4 검증IC=+0.0071 11.5초
+    patchtst 씨앗2 에폭5 검증IC=-0.0031 12.1초
+    patchtst 씨앗2 에폭6 검증IC=+0.0030 13.4초
+    patchtst 씨앗2 에폭7 검증IC=+0.0122 11.4초
+    patchtst 씨앗2 에폭8 검증IC=+0.0240 11.3초
+    patchtst 씨앗2 에폭9 검증IC=-0.0090 11.4초
+    patchtst 씨앗2 에폭10 검증IC=-0.0018 11.4초
+    patchtst 씨앗2 에폭11 검증IC=+0.0237 11.2초
+patchtst_u3 창8(confirm, 테스트 2025~) 씨앗2: 학습 128초 행 12950 학습IC +0.1495 epochs=11 best_epoch=8 valid_ic=0.02399481251093138 train_samples=12950 | 남은 메모리 17358MB
+끝: patchtst_u3 2023초
+=== 2026-12-20 18:51:18 완료 --model patchtst --universe u3 --date-stride 5 --valid-stride 1 --seeds 3
+=== 2026-12-20 18:51:18 U3 학습 묶음 끝
+=== 2026-12-20 18:52:22 시작 --model ridge --universe u3 --shuffle (시도 1)
+ridge_shuf_u3 창0(dev, 테스트 2009~) 씨앗0: 학습 1초 행 47798 학습IC +0.0425  | 남은 메모리 18433MB
+ridge_shuf_u3 창1(dev, 테스트 2011~) 씨앗0: 학습 0초 행 55907 학습IC +0.0453  | 남은 메모리 18422MB
+ridge_shuf_u3 창2(dev, 테스트 2013~) 씨앗0: 학습 0초 행 61570 학습IC +0.0314  | 남은 메모리 18420MB
+ridge_shuf_u3 창3(dev, 테스트 2015~) 씨앗0: 학습 1초 행 64750 학습IC +0.0329  | 남은 메모리 18418MB
+ridge_shuf_u3 창4(dev, 테스트 2017~) 씨앗0: 학습 0초 행 64750 학습IC +0.0377  | 남은 메모리 18419MB
+ridge_shuf_u3 창5(confirm, 테스트 2019~) 씨앗0: 학습 0초 행 64676 학습IC +0.0419  | 남은 메모리 18420MB
+ridge_shuf_u3 창6(confirm, 테스트 2021~) 씨앗0: 학습 1초 행 64787 학습IC +0.0503  | 남은 메모리 18434MB
+ridge_shuf_u3 창7(confirm, 테스트 2023~) 씨앗0: 학습 0초 행 64750 학습IC +0.0356  | 남은 메모리 18429MB
+ridge_shuf_u3 창8(confirm, 테스트 2025~) 씨앗0: 학습 0초 행 64676 학습IC +0.0365  | 남은 메모리 18334MB
+끝: ridge_shuf_u3 10초
+=== 2026-12-20 18:52:33 완료 --model ridge --universe u3 --shuffle
+=== 2026-12-20 18:53:34 시작 --model gru --universe u3 --shuffle --date-stride 5 --valid-stride 1 --seeds 1 (시도 1)
+    gru 씨앗0 에폭1 검증IC=-0.0181 3.5초
+    gru 씨앗0 에폭2 검증IC=-0.0079 3.8초
+    gru 씨앗0 에폭3 검증IC=-0.0054 3.6초
+    gru 씨앗0 에폭4 검증IC=-0.0052 3.5초
+    gru 씨앗0 에폭5 검증IC=-0.0006 3.7초
+    gru 씨앗0 에폭6 검증IC=-0.0059 3.6초
+    gru 씨앗0 에폭7 검증IC=-0.0082 3.6초
+    gru 씨앗0 에폭8 검증IC=-0.0064 3.7초
+gru_shuf_u3 창0(dev, 테스트 2009~) 씨앗0: 학습 30초 행 9575 학습IC +0.0406 epochs=8 best_epoch=5 valid_ic=-0.0006002692313584218 train_samples=9350 | 남은 메모리 18044MB
+    gru 씨앗0 에폭1 검증IC=-0.0088 4.5초
+    gru 씨앗0 에폭2 검증IC=-0.0014 4.5초
+    gru 씨앗0 에폭3 검증IC=+0.0136 4.5초
+    gru 씨앗0 에폭4 검증IC=+0.0100 4.8초
+    gru 씨앗0 에폭5 검증IC=-0.0044 4.4초
+    gru 씨앗0 에폭6 검증IC=+0.0034 4.4초
+gru_shuf_u3 창1(dev, 테스트 2011~) 씨앗0: 학습 27초 행 11206 학습IC +0.0431 epochs=6 best_epoch=3 valid_ic=0.013645709149402937 train_samples=11041 | 남은 메모리 17879MB
+    gru 씨앗0 에폭1 검증IC=-0.0071 4.8초
+    gru 씨앗0 에폭2 검증IC=+0.0011 4.8초
+    gru 씨앗0 에폭3 검증IC=-0.0054 4.8초
+    gru 씨앗0 에폭4 검증IC=-0.0054 4.8초
+    gru 씨앗0 에폭5 검증IC=-0.0078 4.8초
+gru_shuf_u3 창2(dev, 테스트 2013~) 씨앗0: 학습 24초 행 12320 학습IC +0.0264 epochs=5 best_epoch=2 valid_ic=0.0010757492545033097 train_samples=12200 | 남은 메모리 17880MB
+    gru 씨앗0 에폭1 검증IC=-0.0052 5.1초
+    gru 씨앗0 에폭2 검증IC=-0.0010 5.1초
+    gru 씨앗0 에폭3 검증IC=-0.0086 5.0초
+    gru 씨앗0 에폭4 검증IC=-0.0126 5.2초
+    gru 씨앗0 에폭5 검증IC=-0.0132 5.1초
+gru_shuf_u3 창3(dev, 테스트 2015~) 씨앗0: 학습 26초 행 12950 학습IC +0.0324 epochs=5 best_epoch=2 valid_ic=-0.0009919860060208746 train_samples=12950 | 남은 메모리 17868MB
+    gru 씨앗0 에폭1 검증IC=+0.0096 5.1초
+    gru 씨앗0 에폭2 검증IC=+0.0127 5.2초
+    gru 씨앗0 에폭3 검증IC=-0.0002 5.2초
+    gru 씨앗0 에폭4 검증IC=+0.0104 5.2초
+    gru 씨앗0 에폭5 검증IC=+0.0155 5.3초
+    gru 씨앗0 에폭6 검증IC=+0.0098 5.4초
+    gru 씨앗0 에폭7 검증IC=-0.0019 5.3초
+    gru 씨앗0 에폭8 검증IC=+0.0095 5.3초
+gru_shuf_u3 창4(dev, 테스트 2017~) 씨앗0: 학습 42초 행 12950 학습IC +0.0121 epochs=8 best_epoch=5 valid_ic=0.015522144880032165 train_samples=12950 | 남은 메모리 17858MB
+    gru 씨앗0 에폭1 검증IC=-0.0086 5.3초
+    gru 씨앗0 에폭2 검증IC=-0.0046 5.4초
+    gru 씨앗0 에폭3 검증IC=-0.0053 5.4초
+    gru 씨앗0 에폭4 검증IC=+0.0144 5.4초
+    gru 씨앗0 에폭5 검증IC=-0.0045 5.8초
+    gru 씨앗0 에폭6 검증IC=+0.0039 5.5초
+    gru 씨앗0 에폭7 검증IC=+0.0037 5.5초
+gru_shuf_u3 창5(confirm, 테스트 2019~) 씨앗0: 학습 39초 행 12950 학습IC +0.0027 epochs=7 best_epoch=4 valid_ic=0.014356875378781343 train_samples=12950 | 남은 메모리 17853MB
+    gru 씨앗0 에폭1 검증IC=-0.0242 5.6초
+    gru 씨앗0 에폭2 검증IC=-0.0003 5.5초
+    gru 씨앗0 에폭3 검증IC=+0.0028 5.5초
+    gru 씨앗0 에폭4 검증IC=+0.0012 5.7초
+    gru 씨앗0 에폭5 검증IC=+0.0038 5.7초
+    gru 씨앗0 에폭6 검증IC=-0.0055 5.7초
+    gru 씨앗0 에폭7 검증IC=+0.0128 5.7초
+    gru 씨앗0 에폭8 검증IC=+0.0020 5.7초
+    gru 씨앗0 에폭9 검증IC=+0.0031 5.7초
+    gru 씨앗0 에폭10 검증IC=+0.0068 5.7초
+gru_shuf_u3 창6(confirm, 테스트 2021~) 씨앗0: 학습 57초 행 12987 학습IC +0.0131 epochs=10 best_epoch=7 valid_ic=0.012817345280661061 train_samples=12987 | 남은 메모리 17852MB
+    gru 씨앗0 에폭1 검증IC=-0.0040 5.7초
+    gru 씨앗0 에폭2 검증IC=+0.0186 5.7초
+    gru 씨앗0 에폭3 검증IC=-0.0004 5.6초
+    gru 씨앗0 에폭4 검증IC=+0.0017 5.7초
+    gru 씨앗0 에폭5 검증IC=+0.0127 5.7초
+gru_shuf_u3 창7(confirm, 테스트 2023~) 씨앗0: 학습 28초 행 12950 학습IC +0.0092 epochs=5 best_epoch=2 valid_ic=0.01859422646691063 train_samples=12950 | 남은 메모리 17851MB
+    gru 씨앗0 에폭1 검증IC=+0.0073 5.6초
+    gru 씨앗0 에폭2 검증IC=+0.0029 5.6초
+    gru 씨앗0 에폭3 검증IC=-0.0024 5.9초
+    gru 씨앗0 에폭4 검증IC=+0.0032 5.9초
+gru_shuf_u3 창8(confirm, 테스트 2025~) 씨앗0: 학습 23초 행 12950 학습IC +0.0221 epochs=4 best_epoch=1 valid_ic=0.007254330493159011 train_samples=12950 | 남은 메모리 17853MB
+끝: gru_shuf_u3 312초
+=== 2026-12-20 18:58:48 완료 --model gru --universe u3 --shuffle --date-stride 5 --valid-stride 1 --seeds 1
+=== 2026-12-20 18:58:48 U3 대체 점검 끝

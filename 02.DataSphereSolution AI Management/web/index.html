@@ -65,9 +65,10 @@
   :root[data-skin="white"] .dss-panel, :root[data-skin="pink"] .dss-panel, :root[data-skin="yellow"] .dss-panel, :root[data-skin="xmas"] .dss-panel,
   :root[data-skin="white"] .dss-side, :root[data-skin="pink"] .dss-side, :root[data-skin="yellow"] .dss-side, :root[data-skin="xmas"] .dss-side { box-shadow: 0 6px 24px rgba(15, 23, 42, .08); }
   /* 크리스마스(화이트): 옅은 하늘빛 눈송이 + 헤더 아래 양끝이 흐려지는 그라데이션 줄 + 제목 옆 트리 */
-  :root[data-skin="xmas"] body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .9;
-    background-image: radial-gradient(#cfe3f5 1.6px, transparent 2px), radial-gradient(#dbeafe 1.2px, transparent 1.6px);
-    background-size: 60px 60px, 37px 37px; background-position: 0 0, 18px 24px; }
+  /* 내리는 눈: 크리스마스 스킨에서만 보이는 배경 캔버스 (그리기는 아래 스크립트 startSnow) */
+  /*  z-index 2: 본문 패널(1) 위에 내려서 보이게, 헤더(3)와 펼침 메뉴보다는 아래. 클릭은 통과 */
+  .dss-snow { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: none; }
+  :root[data-skin="xmas"] .dss-snow { display: block; }
   :root[data-skin="xmas"] .dss-header { position: relative; }
   :root[data-skin="xmas"] .dss-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
     background: linear-gradient(90deg, transparent, #dc2626 20%, #b45309 50%, #15803d 80%, transparent); }
@@ -378,6 +379,7 @@
 </style>
 </head>
 <body>
+  <canvas class="dss-snow" id="dssSnow"></canvas>
   <header class="dss-header">
     <svg class="dss-logo" viewBox="0 0 64 64">
       <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color: var(--logo1, var(--c1))"/><stop offset="1" style="stop-color: var(--logo2, var(--c2))"/></linearGradient></defs>
@@ -1497,8 +1499,47 @@
       if (lightChanged) recolorTab(t, SKINS[key].light);
     });
     renderSkinMenu();
+    if (key === 'xmas') startSnow(); else stopSnow();
     if (save) send({ t: 'set_skin', skin: key });
   }
+  // ── 크리스마스 스킨: 배경에 눈 내리는 애니메이션 (옅은 하늘색 짧은 눈발, 창이 안 보일 때는 멈춤) ──
+  const snow = { cv: $('dssSnow'), flakes: [], raf: 0, last: 0 };
+  function resetSnow() {
+    const cv = snow.cv, dpr = window.devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+    cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(innerWidth * innerHeight / 9000);   // 화면 넓이에 맞춘 개수
+    snow.flakes = Array.from({ length: n }, () => ({
+      x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+      len: 2 + Math.random() * 3, vy: 18 + Math.random() * 30, vx: 4 + Math.random() * 8,
+      a: 0.35 + Math.random() * 0.5, sway: Math.random() * Math.PI * 2,
+    }));
+  }
+  function drawSnow(ts) {
+    snow.raf = requestAnimationFrame(drawSnow);
+    if (snow.last && ts - snow.last < 33) return;   // 초당 30장으로 제한 (CPU 절약)
+    const dt = Math.min((ts - (snow.last || ts)) / 1000, 0.1); snow.last = ts;
+    const g = snow.cv.getContext('2d');
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    g.lineCap = 'round'; g.lineWidth = 1.6;
+    for (const f of snow.flakes) {
+      f.sway += dt; f.y += f.vy * dt; f.x += (f.vx + Math.sin(f.sway) * 6) * dt;
+      if (f.y > innerHeight + 5) { f.y = -5; f.x = Math.random() * innerWidth; }
+      if (f.x > innerWidth + 5) f.x = -5;
+      g.strokeStyle = `rgba(147, 190, 230, ${f.a})`;
+      g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.len * 0.4, f.y + f.len); g.stroke();
+    }
+  }
+  function startSnow() {
+    if (snow.raf || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!snow.flakes.length) resetSnow();
+    snow.last = 0; snow.raf = requestAnimationFrame(drawSnow);
+  }
+  function stopSnow() { cancelAnimationFrame(snow.raf); snow.raf = 0; }
+  addEventListener('resize', () => { if (snow.flakes.length) resetSnow(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSnow(); else if (skinKey === 'xmas') startSnow();
+  });
   function renderSkinMenu() {
     $('dssSkinMenu').innerHTML = Object.entries(SKINS).map(([k, s]) =>
       `<button data-skin="${k}" class="${k === skinKey ? 'on' : ''}"><i class="sw" style="background:${s.sw}"></i>${s.name}</button>`).join('');

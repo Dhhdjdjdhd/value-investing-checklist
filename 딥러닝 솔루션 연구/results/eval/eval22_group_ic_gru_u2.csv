@@ -1,0 +1,13 @@
+﻿model,universe,group,phase,n_tickers_max,ic_days,IC,IC_t_cluster,IC_t_nonoverlap,IC_pos_rate
+gru,u2,국가,all,13,0,,,,
+gru,u2,국가,dev,13,0,,,,
+gru,u2,국가,confirm,13,0,,,,
+gru,u2,업종,all,12,0,,,,
+gru,u2,업종,dev,12,0,,,,
+gru,u2,업종,confirm,12,0,,,,
+gru,u2,규모스타일,all,6,0,,,,
+gru,u2,규모스타일,dev,6,0,,,,
+gru,u2,규모스타일,confirm,6,0,,,,
+gru,u2,자산군,all,6,0,,,,
+gru,u2,자산군,dev,6,0,,,,
+gru,u2,자산군,confirm,6,0,,,,

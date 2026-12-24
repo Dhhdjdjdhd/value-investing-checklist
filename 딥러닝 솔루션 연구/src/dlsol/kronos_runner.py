@@ -83,7 +83,7 @@ def fetch(model: str) -> None:
             print(f"{repo}/{fn} -> {p} ({os.path.getsize(p) / 1e6:.1f} MB)")
 
 
-def load(model: str = "small", threads: int = 2):
+def load(model: str = "small", threads: int = 8):   # 공통지침 4항(2026-12-20 인계 후 8, 원 PC 2)
     """(tokenizer, model, max_context) 를 평가 모드로 돌려준다."""
     torch.set_num_threads(threads)
     if str(KRONOS_SRC) not in sys.path:

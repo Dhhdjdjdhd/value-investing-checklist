@@ -28,6 +28,8 @@ from .metrics import mean_ic
 from .preds import PRED_COLS
 from .splits import make_windows
 
+LABEL_COLS = ["y5", "y5_rank"]   # predict 에 넘기는 표에서 뺀다(정답 열이 모델 입력에 섞이지 않게, 2026-12-20 사후 구조 보완)
+
 
 def _atomic_parquet(df, path):
     tmp = Path(str(path) + ".tmp")
@@ -82,12 +84,12 @@ def run_model(name, source, make_model, seeds=(0,), date_stride=1, valid_stride=
             m = make_model(s)
             m.fit(fit, valid)
             fit_sec = time.time() - t0
-            pred = np.asarray(m.predict(test), dtype="float64")
+            pred = np.asarray(m.predict(test.drop(columns=LABEL_COLS)), dtype="float64")
             assert len(pred) == len(test), "predict 길이가 입력과 다름"
             out = pd.DataFrame({"date": test["date"].to_numpy(), "ticker": test["ticker"].to_numpy(),
                                 "pred": pred, "window": np.int16(w.number), "seed": np.int16(s)})
             out = out[np.isfinite(out["pred"])].reset_index(drop=True)
-            tr_ic = mean_ic(sub.assign(pred=np.asarray(m.predict(sub), dtype="float64")), "pred", "y5")
+            tr_ic = mean_ic(sub.assign(pred=np.asarray(m.predict(sub.drop(columns=LABEL_COLS)), dtype="float64")), "pred", "y5")
             te_n = int(test["y5"].notna().sum())
             rec = {"model": name, "universe": source.universe, "window": w.number, "phase": w.phase, "seed": int(s),
                    "test_year": w.test_year, "fit_rows": len(fit), "valid_rows": len(valid), "test_rows": len(out),
@@ -130,3 +132,41 @@ def load_preds(name, universe, out_dir=None):
 def load_log(name, universe, out_dir=None):
     p = (Path(out_dir) if out_dir else RESULTS) / "logs" / f"{name}_{universe}.csv"
     return pd.read_csv(p) if p.exists() else None
+
+
+def latest_window(calendar, train_years=8):
+    """오늘 순위용 창: 패널 마지막 날을 '테스트 시작일'로 보고 직전 train_years 년으로 학습(테스트 구간 없음).
+
+    make_windows 와 같은 규칙: 마지막 PURGE 거래일 제외 → 그 끝 VALID_DAYS 일이 검증 → 검증 앞 PURGE 일 제외 → 나머지가 학습.
+    마지막 학습·검증일의 정답(t+6)은 마지막 날까지 안에서 끝난다.
+    """
+    from .splits import PURGE, VALID_DAYS, Window, calendar_of, check_window
+    cal = calendar_of(calendar)
+    last = cal[-1]
+    train = cal[(cal > last - pd.DateOffset(years=train_years)) & (cal < last)]
+    usable = train[:-PURGE]
+    valid = usable[-VALID_DAYS:]
+    fit = usable[:-(VALID_DAYS + PURGE)]
+    w = Window(-1, "today", last.year, fit, valid, cal[-1:])
+    check_window(w, cal, PURGE)
+    return w
+
+
+def predict_latest(name, source, make_model, seed=0, date_stride=1, log=print):
+    """최근 창으로 한 번 학습하고 마지막 날 순위표를 돌려준다. -> (DataFrame rank, ticker, pred, pct, date), Window"""
+    w = latest_window(source.calendar)
+    fit_dates = w.fit_dates[::date_stride]
+    fit = source.frame(fit_dates[0], fit_dates[-1], fit_dates).dropna(subset=["y5_rank"]).reset_index(drop=True)
+    valid = source.frame(w.valid_dates[0], w.valid_dates[-1]).dropna(subset=["y5_rank"]).reset_index(drop=True)
+    today = source.frame(w.test_dates[0], w.test_dates[0])
+    t0 = time.time()
+    m = make_model(seed)
+    m.fit(fit, valid)
+    pred = np.asarray(m.predict(today.drop(columns=LABEL_COLS)), dtype="float64")
+    log(f"{name}_{source.universe} 오늘 순위: 학습 {fit_dates[0].date()}~{fit_dates[-1].date()}({len(fit)}행) "
+        f"검증 {w.valid_dates[0].date()}~{w.valid_dates[-1].date()} 기준일 {w.test_dates[0].date()} 학습 {time.time() - t0:.0f}초")
+    out = pd.DataFrame({"date": today["date"].to_numpy(), "ticker": today["ticker"].to_numpy(), "pred": pred})
+    out = out[np.isfinite(out["pred"])].sort_values(["pred", "ticker"], ascending=[False, True], kind="stable")
+    out.insert(0, "rank", np.arange(1, len(out) + 1))
+    out["pct"] = out["pred"].rank(pct=True)
+    return out.reset_index(drop=True), w

@@ -216,7 +216,7 @@ def test_make_seq_wrapper(panel):
 
 
 # ------------------------------------------------------------------ 실제 파일 (있을 때만)
-@pytest.mark.parametrize("u", ["u1", "u2"])
+@pytest.mark.parametrize("u", ["u1", "u2", "u3"])
 def test_real_files(u):
     paths = [DATA / f"{k}_{u}.parquet" for k in ("panel", "feat", "label")]
     if not all(p.exists() for p in paths):

@@ -124,14 +124,17 @@ def evaluate_period(preds, label, panel, start, end=None, signal_dates=None, bas
     kw = dict(close=close, signal_dates=sig)
     top = backtest_preds(q0, panel, cost=base_cost, **kw)
     ew = backtest_preds(q0, panel, cost=base_cost, side="all", **kw)
-    s, e = perf_stats(top.net), perf_stats(ew.net)
+    ew0 = backtest_preds(q0, panel, cost=0.0, side="all", **kw)   # 참고: 비용을 물리지 않은 기준선
+    s, e, e0 = perf_stats(top.net), perf_stats(ew.net), perf_stats(ew0.net)
     bs = bootstrap_sharpe_prob(top.net, ew.net)
     row.update({"CAGR": s["CAGR"], "vol": s["vol"], "Sharpe": s["Sharpe"], "MDD": s["MDD"], "days": s["days"],
                 "turnover_yr": top.turnover_per_year(), "n_held_median": float(top.n_held.median()),
                 "Sharpe_delay2": sharpe(backtest_preds(q0, panel, cost=base_cost, delay=2, **kw).net),
                 "LS_Sharpe": sharpe(long_short(q0, panel, cost=base_cost, **kw).net),
                 "EW_CAGR": e["CAGR"], "EW_Sharpe": e["Sharpe"], "EW_MDD": e["MDD"],
-                "P_sharpe_gt_EW": bs["prob"], "sharpe_diff_EW": bs["diff"]})
+                "P_sharpe_gt_EW": bs["prob"], "sharpe_diff_EW": bs["diff"],
+                "EW_nocost_CAGR": e0["CAGR"], "EW_nocost_Sharpe": e0["Sharpe"],
+                "P_sharpe_gt_EW_nocost": bootstrap_sharpe_prob(top.net, ew0.net)["prob"]})
     for c in COSTS:
         if c != base_cost:
             row[f"Sharpe_{c * 100:.2f}%"] = sharpe(backtest_preds(q0, panel, cost=c, **kw).net)
@@ -151,3 +154,93 @@ def compare_period(pred_by_model, label, panel, start, end=None, signal_dates=No
         common = common.intersection(pd.DatetimeIndex(signal_dates))
     rows = [evaluate_period(p, label, panel, start, end, common, base_cost, name=m) for m, p in pred_by_model.items()]
     return pd.DataFrame(rows)
+
+
+# ---- 연구 22: 구성별 평가 (22_ETF재시험_설계서.md §4·§6) ----
+
+CONFIGS22 = {"T30-5": {"frac": 0.3, "hold": 5}, "T30-20": {"frac": 0.3, "hold": 20}}   # §4
+N_TRIALS22 = 12                                                                          # §4: 6 + 연구 21의 6
+GROUPS22 = {                                                                             # §2 U3 명단 그대로
+    "국가": ["EWI", "EWP", "EWQ", "EWL", "EWD", "EWN", "EWK", "EWO", "EWM", "EZA", "ILF", "EPP", "EZU"],
+    "업종": ["IBB", "IYT", "IYZ", "SMH", "XHB", "XRT", "KBE", "KRE", "XME", "XBI", "ITB", "IGV"],
+    "규모스타일": ["MDY", "IJR", "IWF", "IWD", "IWN", "IWO"],
+    "자산군": ["SHY", "TIP", "AGG", "SLV", "DBC", "USO"],
+}
+
+
+def group_ic(j, groups=GROUPS22, min_n=5):
+    """묶음 안에서 날짜별 순위상관 -> {묶음: 날짜 색인 IC}. 묶음 밖 종목은 버린다.
+
+    종목이 min_n 미만인 날은 빠진다(ic_by_date 규칙). 6종목 묶음은 초기 창에서 날짜가 적을 수 있다.
+    """
+    g = {t: k for k, v in groups.items() for t in v}
+    j = j.assign(group=j["ticker"].map(g)).dropna(subset=["group"])
+    return {k: ic_by_date(j[j["group"] == k], min_n=min_n) for k in groups}
+
+
+def _ic_row(i):
+    return {"ic_days": len(i), "IC": float(i.mean()) if len(i) else np.nan,
+            "IC_t_cluster": clustered_t(i), "IC_t_nonoverlap": nonoverlap_t(i),
+            "IC_pos_rate": float((i > 0).mean()) if len(i) else np.nan}
+
+
+def evaluate_config(preds, label, panel, spy_close=None, configs=CONFIGS22, n_trials=N_TRIALS22, base_cost=0.0010,
+                    groups=GROUPS22):
+    """연구 22 판정 재료. 씨앗 평균(combine_seeds) 뒤 계산한다.
+
+    -> (summary: (구성, 구간)별 한 행, yearly: 연도별 IC, group: (묶음, 구간)별 IC)
+    IC 는 y5 예측력이라 구성과 무관하다(구성별 행에 같은 값이 반복된다).
+    기준선: 같은 구성(같은 hold·신호일)의 동일비중(side="all"), SPY 보유.
+    씨앗이 여럿이면 평균 순위를 소수 12자리로 반올림한다. 같은 순위 합이 부동소수 끝자리로 갈리는 것을 막아
+    동점은 IC 에서 평균 순위, 종목 선택에서 종목명 순서가 되게 한다(연구 21 evaluate_preds 는 반올림 없음).
+    """
+    p = combine_seeds(preds)
+    if preds["seed"].nunique() > 1:
+        p["pred"] = p["pred"].round(12)
+    lab = label[["date", "ticker", "y5"]].copy()
+    lab["date"] = pd.to_datetime(lab["date"]).astype("datetime64[ns]")
+    j = p.merge(lab, on=["date", "ticker"], how="left")
+    ic = ic_by_date(j)
+    gic = group_ic(j, groups) if groups else {}
+    close = close_wide(panel)
+    p0 = p.assign(seed=0)
+    n_names = p.groupby("date")["ticker"].size()
+
+    rows = []
+    for name, cfg in configs.items():
+        kw = dict(close=close, frac=cfg["frac"], hold=cfg["hold"])
+        bt = {c: backtest_preds(p0, panel, cost=c, **kw) for c in COSTS}
+        delayed = backtest_preds(p0, panel, cost=base_cost, delay=2, **kw)
+        ew = backtest_preds(p0, panel, cost=base_cost, side="all", **kw)
+        spy = buy_hold(spy_close, ew.net.index, base_cost) if spy_close is not None else None
+        for ph in PHASES:
+            row = {"config": name, "frac": cfg["frac"], "hold": cfg["hold"], "phase": ph, **_ic_row(_phase(ic, ph))}
+            for c, r in bt.items():
+                s = perf_stats(_phase(r.net, ph))
+                k = f"{c * 100:.2f}%"
+                row.update({f"CAGR_{k}": s["CAGR"], f"Sharpe_{k}": s["Sharpe"]})
+                if c == base_cost:
+                    row.update({"vol": s["vol"], "MDD": s["MDD"], "days": s["days"],
+                                "turnover_yr": float(_phase(r.turnover, ph).sum() / max(s["days"], 1) * 252)})
+            net, base = _phase(bt[base_cost].net, ph), _phase(ew.net, ph)
+            row["Sharpe_delay2"] = sharpe(_phase(delayed.net, ph))
+            e = perf_stats(base)
+            row.update({"EW_CAGR": e["CAGR"], "EW_Sharpe": e["Sharpe"], "EW_MDD": e["MDD"],
+                        "EW_turnover_yr": float(_phase(ew.turnover, ph).sum() / max(e["days"], 1) * 252)})
+            b = bootstrap_sharpe_prob(net, base)
+            row.update({"P_sharpe_gt_EW": b["prob"], "sharpe_diff_EW": b["diff"]})
+            if spy is not None:
+                sp = perf_stats(_phase(spy, ph))
+                row.update({"SPY_CAGR": sp["CAGR"], "SPY_Sharpe": sp["Sharpe"], "SPY_MDD": sp["MDD"],
+                            "P_sharpe_gt_SPY": bootstrap_sharpe_prob(net, _phase(spy, ph))["prob"]})
+            nn_, nh = _phase(n_names, ph), _phase(bt[base_cost].n_held, ph)
+            row.update({"n_tickers_median": float(nn_.median()) if len(nn_) else np.nan,
+                        "n_held_median": float(nh.median()) if len(nh) else np.nan,
+                        "rebalances": int(len(nh))})
+            row["deflated_sharpe"] = deflated_sharpe(net, n_trials)
+            row["n_trials"] = n_trials
+            rows.append(row)
+
+    grows = [{"group": k, "phase": ph, "n_tickers_max": int(len(groups[k])), **_ic_row(_phase(x, ph))}
+             for k, x in gic.items() for ph in PHASES]
+    return pd.DataFrame(rows), yearly_ic(ic).rename("IC").to_frame(), pd.DataFrame(grows)

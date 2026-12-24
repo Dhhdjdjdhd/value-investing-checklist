@@ -1,0 +1,10 @@
+﻿model,universe,window,phase,seed,test_year,fit_rows,valid_rows,test_rows,test_rows_labeled,train_ic,fit_sec
+lgb_shuf,u3,0,dev,0,2009,47798,9324,18648,18648,,6.3
+lgb_shuf,u3,1,dev,0,2011,55907,9324,18574,18574,,5.6
+lgb_shuf,u3,2,dev,0,2013,61570,9324,18648,18648,,7.3
+lgb_shuf,u3,3,dev,0,2015,64750,9324,18648,18648,,7.4
+lgb_shuf,u3,4,dev,0,2017,64750,9324,18574,18574,,7.2
+lgb_shuf,u3,5,confirm,0,2019,64676,9324,18685,18685,,7.2
+lgb_shuf,u3,6,confirm,0,2021,64787,9324,18611,18611,,6.1
+lgb_shuf,u3,7,confirm,0,2023,64750,9324,18574,18574,,4.7
+lgb_shuf,u3,8,confirm,0,2025,64676,9324,18241,18019,,3.8

@@ -264,3 +264,93 @@ def test_compare_period_uses_common_signal_dates(syn, ridge_run):
     assert t.loc["ridge", "IC_lo5"] < t.loc["ridge", "IC"] < t.loc["ridge", "IC_hi95"]
     one = evaluate_period(preds, label, panel, "2012-07-01", "2013-06-28", grid, name="r")
     assert one["start"] == "2012-07-01" and 45 <= one["signal_days"] <= 52 and one["signal_days_without_pred"] == 0
+
+
+# ---------- 인계 후 추가(C, 2026-12-20): 비용 없는 기준선, 종목 수 표시, compare 명령 ----------
+
+def test_nocost_baseline_and_ticker_counts(syn, ridge_run):
+    """비용 없는 동일비중 기준선(참고 열)과 종목 수·보유 수 표시. U2 크기(31종목)면 상위 10% = 3종목."""
+    from dlsol.evaluate import evaluate_period
+    from dlsol.splits import rebalance_dates
+    panel, _, label = syn
+    preds, _ = ridge_run
+    row = evaluate_preds(preds, label, panel)[0].set_index("phase").loc["dev"]
+    assert row["EW_nocost_Sharpe"] > row["EW_Sharpe"] and row["EW_nocost_CAGR"] > row["EW_CAGR"]
+    assert row["P_sharpe_gt_EW_nocost"] <= row["P_sharpe_gt_EW"]
+    n = preds.groupby("date")["ticker"].size()
+    assert row["n_tickers_median"] == n.median() and row["n_held_median"] == max(1, round(0.1 * n.median()))
+    # U2 크기: 31종목만 남긴 예측
+    keep = sorted(panel["ticker"].unique())[:31]
+    p31 = preds[preds["ticker"].isin(keep)]
+    grid = rebalance_dates(np.unique(panel["date"]))
+    r = evaluate_period(p31, label, panel, "2013-01-01", signal_dates=grid, name="u2size")
+    n31 = p31[p31["date"].isin(grid) & (p31["date"] >= "2013-01-01")].groupby("date")["ticker"].size()
+    assert r["n_tickers_median"] == n31.median() <= 31 and r["n_held_median"] == max(1, round(0.1 * n31.median()))
+    sig = grid[(grid >= "2013-01-01") & grid.isin(p31["date"])]
+    ew0 = backtest_preds(p31, panel, cost=0.0, side="all", signal_dates=sig)
+    assert r["EW_nocost_Sharpe"] == pytest.approx(sharpe(ew0.net)) and r["EW_nocost_Sharpe"] > r["EW_Sharpe"]
+
+
+def test_compare_kronos_like_file_and_cli(syn, ridge_run, tmp_path, monkeypatch):
+    """Kronos 형태 파일(주 1회, window=-1, 보조 열 clean)과 일별 모델을 compare 명령으로 같은 신호일에 비교."""
+    import dlsol.__main__ as cli
+    import dlsol.runner as runner
+    from dlsol.splits import rebalance_dates
+    panel, feat, label = syn
+    preds, _ = ridge_run
+    start = "2012-07-01"
+    grid = rebalance_dates(np.unique(panel["date"]))
+    kr = preds[preds["date"].isin(grid) & (preds["date"] >= start)].assign(window=-1, clean=True)
+    files = {"kronos": kr, "ridge": preds}
+    monkeypatch.setattr(runner, "load_preds", lambda m, u, out_dir=None: files[m])
+    monkeypatch.setattr(cli, "DataSource", lambda u, k: DataSource("syn", "seq", panel=panel, feat=feat, label=label))
+    monkeypatch.setattr(cli, "RESULTS", tmp_path)
+    cli.main(["compare", "--models", "kronos,ridge", "--universe", "syn", "--start", start])
+    t = pd.read_csv(tmp_path / "eval" / f"compare_syn_{start}.csv").set_index("model")
+    assert list(t.index) == ["kronos", "ridge"] and t["signal_days"].nunique() == 1
+    assert t.loc["kronos", "signal_days"] == kr["date"].nunique() and (t["signal_days_without_pred"] == 0).all()
+    for c in ("IC", "IC_t_simple", "IC_lo5", "IC_hi95", "Sharpe", "EW_Sharpe", "EW_nocost_Sharpe", "n_tickers_median"):
+        assert t.loc["kronos", c] == pytest.approx(t.loc["ridge", c])
+
+
+def test_predict_input_has_no_label_columns(syn, tmp_path):
+    """사후 구조 보완(2026-12-20): runner 가 predict 에 넘기는 표(테스트·학습 IC 용)에 y5·y5_rank 가 없다. fit 에는 있다."""
+    panel, feat, label = syn
+    seen = {"fit": [], "predict": []}
+
+    class Probe:
+        def fit(self, train, valid):
+            seen["fit"].append(set(train.columns) | set(valid.columns))
+
+        def predict(self, df):
+            seen["predict"].append(set(df.columns))
+            return df["f_sig"].to_numpy("float64")
+
+    src = DataSource("syn", "tab", panel=panel, feat=feat, label=label)
+    run_model("probe", src, lambda s: Probe(), out_dir=tmp_path, log=lambda *_: None)
+    assert seen["predict"] and all(not ({"y5", "y5_rank"} & c) for c in seen["predict"])
+    assert all("f_sig" in c for c in seen["predict"]) and all({"y5", "y5_rank"} <= c for c in seen["fit"])
+
+
+def test_predict_today_cli(syn, tmp_path, monkeypatch, capsys):
+    """dlsol predict: 최근 8년 창(테스트 없음)으로 학습해 패널 마지막 날 순위를 낸다. 첫 줄은 연구 판정 경고."""
+    import contextlib
+    import dlsol.__main__ as cli
+    from dlsol.runner import latest_window
+    panel, feat, label = syn
+    monkeypatch.setattr(cli, "DataSource", lambda u, k: DataSource("syn", k, panel=panel, feat=feat, label=label))
+    monkeypatch.setattr(cli, "RESULTS", tmp_path)
+    monkeypatch.setattr(cli, "run_lock", lambda *a, **k: contextlib.nullcontext())
+    cli.main(["predict", "--model", "ridge", "--universe", "syn", "--top", "5"])
+    assert capsys.readouterr().out.splitlines()[0] == cli.VERDICT_WARNING
+    out = pd.read_csv(tmp_path / "today_ridge_syn.csv")
+    last = panel["date"].max()
+    n_last = panel.loc[panel.date == last, "ticker"].nunique()
+    assert (pd.to_datetime(out["date"]) == last).all() and len(out) == n_last
+    assert out["rank"].tolist() == list(range(1, n_last + 1)) and out["pred"].is_monotonic_decreasing
+    sig = feat[feat.date == last].set_index("ticker")["f_sig"]
+    assert np.corrcoef(out.set_index("ticker")["pred"], sig.reindex(out["ticker"]))[0, 1] > 0.5   # 심은 신호를 따른다
+    cal = pd.DatetimeIndex(np.unique(panel["date"]))
+    w = latest_window(cal)
+    assert w.test_dates[0] == last and w.fit_dates[0] > last - pd.DateOffset(years=8)
+    assert cal.get_loc(w.valid_dates[-1]) + 6 < cal.get_loc(last) and len(w.valid_dates) == 252
